@@ -1,0 +1,28 @@
+# Homework 02 Task Decomposition
+
+Build a human-facing evidence interface and a browser agent interface with three typed tools, explicit consent for staged appeals, and published agent policies.
+
+Source: PDF pages 20 and 30 (printed slide 31); supporting pages 15–16, 26, and 28.
+
+## Progress policy
+
+All implementation tasks are pending. Documentation scaffolding does not complete an application task. Dependencies refer to task IDs in this file; no sibling homework is a dependency. Record real verification evidence before changing `[ ]` to `[x]`.
+
+| Progress / ID | Task | Dependencies | Acceptance criteria |
+| --- | --- | --- | --- |
+| [ ] HW02-01 | Scaffold independent evidence application | None | Standalone React 19/Vite and Express 5/Mongoose 8 install/build/start with separate local configuration and no sibling imports. |
+| [ ] HW02-02 | Implement pure reducer and split contexts | HW02-01 | Deterministic immutable reducer and separate state/dispatch providers are verified; evidence filters/pagination are derived during render. |
+| [ ] HW02-03 | Model evidence, timeline provenance, and drafts | HW02-01 | Schemas validate fields, units, timestamps, provenance, and verification states; missing sources produce unknown results and fixtures are labeled. |
+| [ ] HW02-04 | Implement validated read APIs and rate limits | HW02-03 | Telemetry/timeline reads return documented structures; malformed input is rejected, no reads write data, and rate-limit checks prove 429 above 100 reads/minute per documented scope. |
+| [ ] HW02-05 | Build accessible human evidence and draft flow | HW02-02, HW02-04 | Users can inspect evidence, compare sourced timestamps, and review proposed draft content with keyboard access and loading/empty/error states. |
+| [ ] HW02-06 | Verify WebMCP compatibility contract | HW02-01 | Record tested browser/build and official API references; resolve schema/interaction differences in the PDF and demonstrate supported and unsupported feature detection. |
+| [ ] HW02-07 | Register typed read-only tools | HW02-04, HW02-06 | Both required read tools validate schemas, expose read-only metadata, return sourced output, and make no persistent changes. |
+| [ ] HW02-08 | Implement draft consent gate and persistence | HW02-03, HW02-05, HW02-06 | draftCommunityAppeal validates input and stages a draft only after explicit approval through requestUserInteraction; cancel, denial, unsupported consent, and errors produce no mutation. |
+| [ ] HW02-09 | Verify tool lifecycle and fallback | HW02-07, HW02-08 | StrictMode mount/unmount/remount leaves no duplicates or ghost tools; unsupported browsers retain the human interface; async teardown does not dispatch stale results. |
+| [ ] HW02-10 | Verify injection and authorization boundaries | HW02-08, HW02-09 | Adversarial chat/source text cannot trigger tools or bypass approval; invalid and unauthorized API writes fail; safe rendering and canceled actions are demonstrated. |
+| [ ] HW02-11 | Publish agent directory and contract | HW02-07, HW02-08 | /llms.txt and /robots.txt are reachable and match implemented endpoints and policy; a two-column human/agent contract documents schemas, limits, and consent. |
+| [ ] HW02-12 | Prepare dual-interface demo and handover | HW02-10, HW02-11 | Demo shows human and agent reads, approved draft, canceled draft, and unsupported-browser fallback; README records tested setup, real evidence, limitations, and current AI logs. |
+
+## Verification evidence
+
+No implementation checks have run. For each completed task, append its ID, date, changed files/commit if available, exact command or manual procedure, observed result, and evidence location. Record failures as failures; do not substitute planned checks for observed results.
