@@ -51,6 +51,27 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - Verification: The fresh `npm ls mongodb` exits successfully with overridden/deduplicated 6.22.0. All 22 backend tests passed against that installation.
 - Status: Verified for the local installation and final lockfile.
 
+### AUD-005 - Browser fixture video returned 404 from the generated test server
+
+- Date / homework / prompt: 2026-12-09, Homework 01, P02.
+- Faulty generated code: The test-only route called sendFile on the fixed .cache/synthetic.webm path with default options.
+- Expected / observed: Browser playback should decode the generated fixture; Express instead returned NotFoundError because its default file policy ignores dot-directory paths. The first browser run passed five tests and failed the real-video check; it was not reported as a complete pass.
+- Root cause: The generated harness overlooked Express sendFile dot-path handling.
+- Correction: The route now passes `{ dotfiles: 'allow' }` for that one fixed test clip. It does not accept a requested path or expose the cache directory. Production backend source is unchanged.
+- Verification: Real Chrome playback of the generated VP8 clip passed in the final six-test suite, including pause, mute, threshold and cleanup checks.
+- Evidence: homework01/client/scripts/e2e-api.mjs, e2e/frontend.spec.js, and client/TEST_RESULTS.md.
+- Status: Verified for the isolated browser fixture server.
+
+### AUD-006 - Generated media test assumed fixture ordering and browser autoplay policy
+
+- Date / homework / prompt: 2026-12-09, Homework 01, P02.
+- Faulty assumption: The browser test expected the first video node to play immediately after opening the feed. The real API sorts newest-first, so the two media records were after six missing-video records. A mandatory snap container also cannot reliably hold a 40% scroll offset for a boundary assertion.
+- Correction: Locate the actual card containing the first video, scroll to its computed position, and temporarily disable snapping only during the below-threshold test probe; restore production snapping before completing the test.
+- Additional observed limitation: After correcting source serving/order, intermediate full browser runs still intermittently observed paused playback and the app's rejection fallback. The exact browser permission/async cause was not conclusively isolated; a passing single run was not treated as proof of universal autoplay.
+- Test contract: Launch the test Chrome with explicit no-user-gesture-required autoplay permission to verify visibility and media lifecycle. Exercise rejected play promises separately in React tests; production still catches rejection and provides manual playback. No unsupported claim about every browser's default autoplay behavior is made.
+- Verification: The final build, 12 React tests, and all 6 browser tests passed. Browser assertions verify actual media playback, partial-visibility pause, controls, and observer count reaching zero on unmount. DOM tests verify rejected/late play promises and no play from a queued callback after cleanup.
+- Status: Harness assumptions corrected and scoped browser behavior verified; default-browser permission variability remains a documented limitation.
+
 ## Assignment risks to check during implementation
 
 These are review targets from the PDF, not fabricated incident records.

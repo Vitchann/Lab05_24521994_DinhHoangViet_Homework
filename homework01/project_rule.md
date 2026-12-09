@@ -30,7 +30,7 @@ Assignment reference: PDF pages 19 and 29 (printed slide 30); supporting pages 7
 
 - Render a `100dvh` feed with `scroll-snap-type: y mandatory` and videos using `object-fit: cover`.
 - Observe visibility at threshold 0.75. Play only sufficiently visible media, catch rejected `play()` promises, pause offscreen video, and disconnect observers on cleanup. Provide accessible manual playback controls and `aria-pressed`.
-- Show `fps`, `verticalRecoilDeg`, and `syncOffsetMs` with explicit units and provenance. Use pure calculations for HUD state and regional comparison when source data supports it. Nominal is 59.4–60 fps, marginal is 55–below 59.4 fps, and desync is below 55 fps per the teaching example; handle missing or out-of-range data explicitly. Do not infer forensic conclusions from a UI badge.
+- Show `fps`, `verticalRecoilDeg`, and `syncOffsetMs` with explicit units and provenance. Use pure calculations for HUD state and regional comparison when source data supports it. Under the user's P02 contract, NOMINAL is FPS >= 59.4, MARGINAL is 55 <= FPS < 59.4, and DESYNC is FPS < 55; missing, negative, or nonfinite FPS is UNKNOWN. Do not infer forensic conclusions from a UI badge.
 - Use native CSS keyframes for the marquee; stop motion under `prefers-reduced-motion`. A 60fps source/target is not proof of measured playback performance.
 - Filter by Himass/TanVuu player tags and tournament stage, then paginate in render. Abort superseded retrieval without storing filtered/sliced arrays in effects.
 - Model numeric nonnegative endorsements with default 0 and timestamps. Validate telemetry fields and store source/verification metadata.
