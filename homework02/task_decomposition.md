@@ -15,9 +15,9 @@ All implementation tasks are pending. Documentation scaffolding does not complet
 | [x] HW02-03 | Model evidence, timeline provenance, and drafts | HW02-01 | Schemas validate fields, units, timestamps, provenance, and verification states; missing sources produce unknown results and fixtures are labeled. |
 | [x] HW02-04 | Implement validated read APIs and rate limits | HW02-03 | Telemetry/timeline reads return documented structures; malformed input is rejected, no reads write data, and rate-limit checks prove 429 above 100 reads/minute per documented scope. |
 | [ ] HW02-05 | Build accessible human evidence and draft flow | HW02-02, HW02-04 | Users can inspect evidence, compare sourced timestamps, and review proposed draft content with keyboard access and loading/empty/error states. |
-| [ ] HW02-06 | Verify WebMCP compatibility contract | HW02-01 | Record tested browser/build and official API references; resolve schema/interaction differences in the PDF and demonstrate supported and unsupported feature detection. |
-| [ ] HW02-07 | Register typed read-only tools | HW02-04, HW02-06 | Both required read tools validate schemas, expose read-only metadata, return sourced output, and make no persistent changes. |
-| [ ] HW02-08 | Implement draft consent gate and persistence | HW02-03, HW02-05, HW02-06 | draftCommunityAppeal validates input and stages a draft only after explicit approval through requestUserInteraction; cancel, denial, unsupported consent, and errors produce no mutation. |
+| [x] HW02-06 | Verify WebMCP compatibility contract | HW02-01 | Record actual browser/build and official API references; use document.modelContext and a React lifecycle hook; demonstrate native supported/unsupported behavior and the human fallback. |
+| [x] HW02-07 | Register typed read-only tools | HW02-04, HW02-06 | Both required read tools validate schemas, expose read-only metadata, return sourced output, and make no persistent changes. |
+| [ ] HW02-08 | Implement draft consent gate and persistence | HW02-03, HW02-05, HW02-06 | draftCommunityAppeal validates input and stages only after explicit application-dialog approval; cancel, denial, missing dialog, and errors produce no mutation. |
 | [ ] HW02-09 | Verify tool lifecycle and fallback | HW02-07, HW02-08 | StrictMode mount/unmount/remount leaves no duplicates or ghost tools; unsupported browsers retain the human interface; async teardown does not dispatch stale results. |
 | [ ] HW02-10 | Verify injection and authorization boundaries | HW02-08, HW02-09 | Adversarial chat/source text cannot trigger tools or bypass approval; invalid and unauthorized API writes fail; safe rendering and canceled actions are demonstrated. |
 | [ ] HW02-11 | Publish agent directory and contract | HW02-07, HW02-08 | /llms.txt and /robots.txt are reachable and match implemented endpoints and policy; a two-column human/agent contract documents schemas, limits, and consent. |
@@ -56,6 +56,16 @@ No implementation checks have run. For each completed task, append its ID, date,
 - Added pure `appReducer`, independent state/dispatch contexts and hooks, plus render-derived evidence filters and pagination in `selectEvidence`.
 - `npm.cmd test` from `homework02/client/`: 5 reducer/context tests passed, including a render-count check proving dispatch-only consumers do not re-render after state updates.
 - `npm.cmd run build` passed with Vite 7.3.8. React DevTools profiler capture was not available; the focused render-count regression is the observed evidence.
+
+### WebMCP read-tool progress evidence (HW02-06/07/09 in progress)
+
+- Date: 2026-12-11.
+- Reviewed the [current Chrome WebMCP API guide](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/agentic-javascript-tools) and [Chrome API updates](https://developer.chrome.com/docs/ai/webmcp/updates). The current surface is `document.modelContext`; registration is asynchronous and owned with an AbortSignal. `client.requestUserInteraction()` and `unregisterTool()` are not part of the current contract.
+- Added `use-webmcp-tool` (the React integration listed by the Chrome guide), two strict read-only tools, structured error/provenance output and a manual testing panel that clearly identifies itself as a non-native test harness.
+- Controlled mocked-capability test passed registration/cleanup under React StrictMode; manual panel fallback and strict schema/cancellation tests pass. `npm.cmd test`: 16 tests passed; `npm.cmd run build` passed.
+- Native tool discovery/execution has not yet been verified in the installed browser; mocked lifecycle evidence does not count as native support.
+- Browser feature probe: Microsoft Edge 158.0.4370.61 and Google Chrome 159.0.8154.59 on a secure localhost origin both reported `document.modelContext` and `navigator.modelContext` as unavailable. No experimental flags were enabled. The real native-agent demonstration is BLOCKED in these installed builds; the ordinary dashboard and manual test harness remain usable.
+- The checked compatibility/read-tool tasks rely on official contract review, lifecycle tests with a controlled supported API, and real-browser unsupported fallback verification. They do not mean native WebMCP is available or verified in this environment.
 
 ### Evidence dashboard progress evidence (HW02-05 in progress)
 

@@ -38,6 +38,12 @@ Read endpoints reject unknown query parameters and malformed ObjectIds, return 4
 
 A browser with the verified WebMCP API is needed for the agent demo; ordinary browsers must retain the human workflow. No verified ban logs or telemetry have been supplied. Server authorization for persisted drafts must be selected and documented before writes are enabled.
 
+## WebMCP compatibility note
+
+The current Chrome API uses `document.modelContext.registerTool()` with an `AbortSignal`; the React client uses Chrome's documented [`use-webmcp-tool`](https://github.com/GoogleChromeLabs/use-webmcp-tool) lifecycle integration. `navigator.modelContext`, `unregisterTool()`, and `client.requestUserInteraction()` are not part of the current contract. Mutations use an explicit application confirmation dialog instead. Feature probes on Edge 158.0.4370.61 and Chrome 159.0.8154.59 reported no native `modelContext` on secure localhost, so native discovery/execution is BLOCKED on these installed builds. The manual tool panel is a fallback test harness, not a native agent.
+
+References: [Chrome WebMCP guide](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/agentic-javascript-tools), [Chrome API updates](https://developer.chrome.com/docs/ai/webmcp/updates).
+
 ## Planned verification and deliverables
 
 Follow the acceptance criteria in the task decomposition. Record actual reducer/API/manual/browser evidence and any required concurrency checks. Deliver this homework independently, with environment setup, implemented API/code contract, source provenance, demo instructions, and known limitations. Repository/demo/deployment URLs are pending; none are claimed.

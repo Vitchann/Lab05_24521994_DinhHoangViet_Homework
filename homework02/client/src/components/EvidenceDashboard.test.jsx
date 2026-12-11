@@ -76,4 +76,14 @@ describe('EvidenceDashboard', () => {
     view.unmount();
     expect(signals.every((signal) => signal.aborted)).toBe(true);
   });
+
+  it('keeps the manual read-tool tester usable when native WebMCP is unavailable', async () => {
+    renderDashboard();
+    expect(await screen.findByText('Native WebMCP unavailable in this browser')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Tool'), { target: { value: 'compareBanTimeline' } });
+    fireEvent.change(screen.getByLabelText('JSON input'), { target: { value: '{"player":"Himass"}' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run tool' }));
+    await screen.findByLabelText('Tool output');
+    expect(screen.getByLabelText('Tool output')).toHaveTextContent('No timeline entries were supplied');
+  });
 });

@@ -3,6 +3,7 @@ import { useAppDispatch, useAppState } from '../state/AppStateContext.jsx';
 import { selectEvidence } from '../state/selectors.js';
 import { getJson } from '../lib/api.js';
 import EvidenceCard from './EvidenceCard.jsx';
+import AgentToolsPanel from './AgentToolsPanel.jsx';
 
 export default function EvidenceDashboard() {
   const state = useAppState();
@@ -114,10 +115,7 @@ export default function EvidenceDashboard() {
             </li>)}</ol>}
       </section>
 
-      <section className="agent-placeholder" id="agent-tools" aria-labelledby="agent-heading">
-        <div><p className="eyebrow">HUMAN-CONTROLLED</p><h2 id="agent-heading">Agent tools</h2><p>Browser agent tools are being prepared. This evidence interface remains available independently.</p></div>
-        <span className="coming-soon">Integration pending</span>
-      </section>
+      <div id="agent-tools"><AgentToolsPanel /></div>
       <footer className="page-footer"><span>FIELDNOTES · EVIDENCE COPILOT</span><span>Unverified data stays labeled.</span></footer>
     </main>
   );
