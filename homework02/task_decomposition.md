@@ -11,7 +11,7 @@ All implementation tasks are pending. Documentation scaffolding does not complet
 | Progress / ID | Task | Dependencies | Acceptance criteria |
 | --- | --- | --- | --- |
 | [ ] HW02-01 | Scaffold independent evidence application | None | Standalone React 19/Vite and Express 5/Mongoose 8 install/build/start with separate local configuration and no sibling imports. |
-| [ ] HW02-02 | Implement pure reducer and split contexts | HW02-01 | Deterministic immutable reducer and separate state/dispatch providers are verified; evidence filters/pagination are derived during render. |
+| [x] HW02-02 | Implement pure reducer and split contexts | HW02-01 | Deterministic immutable reducer and separate state/dispatch providers are verified; evidence filters/pagination are derived during render. |
 | [x] HW02-03 | Model evidence, timeline provenance, and drafts | HW02-01 | Schemas validate fields, units, timestamps, provenance, and verification states; missing sources produce unknown results and fixtures are labeled. |
 | [x] HW02-04 | Implement validated read APIs and rate limits | HW02-03 | Telemetry/timeline reads return documented structures; malformed input is rejected, no reads write data, and rate-limit checks prove 429 above 100 reads/minute per documented scope. |
 | [ ] HW02-05 | Build accessible human evidence and draft flow | HW02-02, HW02-04 | Users can inspect evidence, compare sourced timestamps, and review proposed draft content with keyboard access and loading/empty/error states. |
@@ -49,3 +49,10 @@ No implementation checks have run. For each completed task, append its ID, date,
 - `npm.cmd test` from `homework02/server/`: 11 tests passed against a temporary MongoDB server, including filtered/paginated reel reads, telemetry, unknown IDs, missing data, strict query validation, empty ban timeline, and 101 reads from one client resulting in HTTP 429.
 - `npm.cmd run check` passed. No read endpoint writes or fabricates ban records; missing telemetry/source remains null and unverified.
 - The in-memory MongoDB integration environment verifies API/database behavior but does not replace validation against a user-configured persistent database. Seed repeatability against persistent local MongoDB remains pending.
+
+### Frontend state architecture evidence (HW02-02)
+
+- Date: 2026-12-11.
+- Added pure `appReducer`, independent state/dispatch contexts and hooks, plus render-derived evidence filters and pagination in `selectEvidence`.
+- `npm.cmd test` from `homework02/client/`: 5 reducer/context tests passed, including a render-count check proving dispatch-only consumers do not re-render after state updates.
+- `npm.cmd run build` passed with Vite 7.3.8. React DevTools profiler capture was not available; the focused render-count regression is the observed evidence.
