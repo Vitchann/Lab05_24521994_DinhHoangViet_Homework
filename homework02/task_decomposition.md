@@ -56,3 +56,10 @@ No implementation checks have run. For each completed task, append its ID, date,
 - Added pure `appReducer`, independent state/dispatch contexts and hooks, plus render-derived evidence filters and pagination in `selectEvidence`.
 - `npm.cmd test` from `homework02/client/`: 5 reducer/context tests passed, including a render-count check proving dispatch-only consumers do not re-render after state updates.
 - `npm.cmd run build` passed with Vite 7.3.8. React DevTools profiler capture was not available; the focused render-count regression is the observed evidence.
+
+### Evidence dashboard progress evidence (HW02-05 in progress)
+
+- Date: 2026-12-11.
+- Added the dashboard, provenance-aware evidence cards, player/stage/verification filters, render-derived pagination, selected-evidence timeline comparison, loading/empty/error states and AbortController cleanup.
+- `npm.cmd test` from `homework02/client/`: all 10 current reducer/context/dashboard tests passed, including filter, page reset, error and abort behavior. `npm.cmd run build` passed.
+- Proposed appeal review/consent, keyboard audit, contrast measurements and browser-level usability evidence remain for later phases; HW02-05 is not marked complete.

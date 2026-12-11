@@ -112,6 +112,16 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - Files: `homework02/server/test/models.test.js`.
 - Status: Verified.
 
+### AUD-011 - Initial dashboard tests shared DOM and expected a hidden single page control
+
+- Date / scope: 2026-12-11, Homework 02 frontend tests.
+- Observed failure: Three initial dashboard tests failed because prior renders remained in the document, producing duplicate text/headings; a filtered one-page result also incorrectly expected visible pagination text.
+- Root cause: Vitest was not configured to run Testing Library cleanup between tests, and the assertion did not match the component's intentional rule to hide pagination when only one page exists.
+- Correction: Registered `cleanup` with Vitest `afterEach`, asserted all repeated source labels in the initial list, and checked that pagination is absent for a single-page filtered result.
+- Verification: `npm.cmd test` passed all 10 frontend tests; `npm.cmd run build` passed.
+- Files: `homework02/client/src/test-setup.js`; `homework02/client/src/components/EvidenceDashboard.test.jsx`.
+- Status: Verified.
+
 ## Assignment risks to check during implementation
 
 These are review targets from the PDF, not fabricated incident records.

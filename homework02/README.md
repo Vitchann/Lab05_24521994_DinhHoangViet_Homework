@@ -4,7 +4,7 @@ Build a human-facing evidence interface and a browser agent interface with three
 
 ## Current status
 
-The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. The client now has a pure reducer, split state/dispatch contexts and render-derived filtering/pagination. Mongoose models for evidence reels/telemetry, sourced ban timeline entries, and appeal drafts enforce validation and provenance fields. Read APIs support paginated/filterable reels, detail/telemetry, ban timeline queries and a 100-per-minute per-IP limit. Model/API and state tests pass; the client production build passes. Agent tools and the finished interface are still in progress. Persistent local MongoDB setup and repeat seeding remain pending.
+The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. The client has a pure reducer, split state/dispatch contexts, render-derived filtering/pagination and an accessible responsive evidence dashboard connected to the read APIs. Mongoose models for evidence reels/telemetry, sourced ban timeline entries, and appeal drafts enforce validation and provenance fields. Read APIs support pagination/filtering and a 100-per-minute per-IP limit. Backend tests pass against a temporary MongoDB instance; frontend tests and production build pass. Agent tools and the consent-based draft workflow are still in progress. Persistent local MongoDB setup and repeat seeding remain pending.
 
 ## Project documents
 
