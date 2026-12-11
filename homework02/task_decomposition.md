@@ -12,8 +12,8 @@ All implementation tasks are pending. Documentation scaffolding does not complet
 | --- | --- | --- | --- |
 | [ ] HW02-01 | Scaffold independent evidence application | None | Standalone React 19/Vite and Express 5/Mongoose 8 install/build/start with separate local configuration and no sibling imports. |
 | [ ] HW02-02 | Implement pure reducer and split contexts | HW02-01 | Deterministic immutable reducer and separate state/dispatch providers are verified; evidence filters/pagination are derived during render. |
-| [ ] HW02-03 | Model evidence, timeline provenance, and drafts | HW02-01 | Schemas validate fields, units, timestamps, provenance, and verification states; missing sources produce unknown results and fixtures are labeled. |
-| [ ] HW02-04 | Implement validated read APIs and rate limits | HW02-03 | Telemetry/timeline reads return documented structures; malformed input is rejected, no reads write data, and rate-limit checks prove 429 above 100 reads/minute per documented scope. |
+| [x] HW02-03 | Model evidence, timeline provenance, and drafts | HW02-01 | Schemas validate fields, units, timestamps, provenance, and verification states; missing sources produce unknown results and fixtures are labeled. |
+| [x] HW02-04 | Implement validated read APIs and rate limits | HW02-03 | Telemetry/timeline reads return documented structures; malformed input is rejected, no reads write data, and rate-limit checks prove 429 above 100 reads/minute per documented scope. |
 | [ ] HW02-05 | Build accessible human evidence and draft flow | HW02-02, HW02-04 | Users can inspect evidence, compare sourced timestamps, and review proposed draft content with keyboard access and loading/empty/error states. |
 | [ ] HW02-06 | Verify WebMCP compatibility contract | HW02-01 | Record tested browser/build and official API references; resolve schema/interaction differences in the PDF and demonstrate supported and unsupported feature detection. |
 | [ ] HW02-07 | Register typed read-only tools | HW02-04, HW02-06 | Both required read tools validate schemas, expose read-only metadata, return sourced output, and make no persistent changes. |
@@ -42,3 +42,10 @@ No implementation checks have run. For each completed task, append its ID, date,
 - `npm.cmd test` from `homework02/server/`: 4 model validation/index tests passed. `npm.cmd run check` passed.
 - Database persistence and repeat-seed behavior have not been verified because MongoDB is not configured. The task remains unchecked until its database-backed acceptance checks run.
 - During test development, two incorrect test assumptions were corrected and verified; see AUD-010 in the root AI failure audit.
+
+### Data API verification evidence (HW02-03 and HW02-04)
+
+- Date: 2026-12-11.
+- `npm.cmd test` from `homework02/server/`: 11 tests passed against a temporary MongoDB server, including filtered/paginated reel reads, telemetry, unknown IDs, missing data, strict query validation, empty ban timeline, and 101 reads from one client resulting in HTTP 429.
+- `npm.cmd run check` passed. No read endpoint writes or fabricates ban records; missing telemetry/source remains null and unverified.
+- The in-memory MongoDB integration environment verifies API/database behavior but does not replace validation against a user-configured persistent database. Seed repeatability against persistent local MongoDB remains pending.

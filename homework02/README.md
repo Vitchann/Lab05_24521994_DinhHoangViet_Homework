@@ -4,7 +4,7 @@ Build a human-facing evidence interface and a browser agent interface with three
 
 ## Current status
 
-The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. Mongoose models for evidence reels/telemetry, sourced ban timeline entries, and consent-oriented appeal drafts now enforce validation and provenance fields. The server dependency install, model unit tests, and client production build pass. REST APIs, agent tools, and the finished interface are not implemented yet. Runtime database behavior is not verified because no Homework 02 MongoDB connection is configured.
+The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. Mongoose models for evidence reels/telemetry, sourced ban timeline entries, and appeal drafts enforce validation and provenance fields. Read APIs now support paginated/filterable reels, detail/telemetry, ban timeline queries and a 100-per-minute per-IP limit. Model and API tests pass against a temporary MongoDB instance. Agent tools and the finished interface are not implemented yet; persistent local MongoDB setup and repeat seeding are still pending.
 
 ## Project documents
 
@@ -26,6 +26,15 @@ PDF pages 20 and 30 (printed slide 31); supporting pages 15–16, 26, and 28. Lo
 5. Build the client with `npm run build` from `client/`; run backend checks with `npm run check` from `server/`.
 
 Observed so far: both dependency trees installed, the server syntax check passed, and the client production build passed. API startup against MongoDB remains unverified until a database URI is configured.
+
+## Read API contract
+
+- `GET /api/v2/reels?page=1&limit=20&player=Himass&tournamentStage=...&verificationStatus=simulated`
+- `GET /api/v2/reels/:id`
+- `GET /api/v2/reels/:id/telemetry`
+- `GET /api/v2/ban-timeline?page=1&limit=20&player=...&verificationStatus=...`
+
+Read endpoints reject unknown query parameters and malformed ObjectIds, return 404 for missing reels, and return HTTP 429 after 100 reads per minute per client IP. The current limiter is in-memory and intended for this single-process lab server, not a multi-instance deployment.
 
 A browser with the verified WebMCP API is needed for the agent demo; ordinary browsers must retain the human workflow. No verified ban logs or telemetry have been supplied. Server authorization for persisted drafts must be selected and documented before writes are enabled.
 
