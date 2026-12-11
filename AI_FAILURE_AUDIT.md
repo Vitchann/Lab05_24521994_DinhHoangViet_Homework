@@ -72,6 +72,36 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - Verification: The final build, 12 React tests, and all 6 browser tests passed. Browser assertions verify actual media playback, partial-visibility pause, controls, and observer count reaching zero on unmount. DOM tests verify rejected/late play promises and no play from a queued callback after cleanup.
 - Status: Harness assumptions corrected and scoped browser behavior verified; default-browser permission variability remains a documented limitation.
 
+### AUD-007 - A refreshed archive retained a stage absent from its select options
+
+- Date / scope: 2026-12-11, Homework 01 frontend.
+- Observed failure: A regression test selected simulated-stage-b, then loaded records containing only simulated-stage-a. The reducer retained the removed stage, leaving an empty result while the controlled select had no matching option.
+- Root cause: load/success replaced the records without reconciling the dynamic stage selection.
+- Correction: The pure reducer preserves a stage only if the new records contain it; otherwise it resets the selection to all stages. No derived-state synchronization effect was added.
+- Verification: The new regression failed before correction and passed afterward; all 14 React tests and 6 browser tests passed.
+- Files: homework01/client/src/context/appReducer.js; homework01/client/test/app.test.jsx.
+- Status: Verified.
+
+### AUD-008 - Visible reels did not resume after returning to a tab
+
+- Date / scope: 2026-12-11, Homework 01 media lifecycle.
+- Observed failure: After visibilitychange paused a playing visible reel, returning to the tab did not call play again because the intersection threshold had not changed. A regression expected two play calls and observed one.
+- Root cause: The visibility listener handled the hidden case only.
+- Correction: On return, attempt autoplay only for an already-visible card, retaining manual-pause and reduced-motion guards. Recheck document visibility and motion preference when a pending play promise resolves.
+- Verification: The regression failed before correction and passed afterward, including the check that manual pause remains respected; all 14 React tests and 6 browser tests passed.
+- Files: homework01/client/src/hooks/useReelPlayback.js; homework01/client/test/app.test.jsx.
+- Status: Verified.
+
+### AUD-009 - Synthetic recordings could contain a WebM header without frames
+
+- Date / scope: 2026-12-11, Homework 01 browser test fixtures.
+- Observed failure: Earlier browser runs produced a 110-byte WebM, returned HTTP 200 but failed playback with NotSupportedError. Source serving and autoplay permission alone did not establish a usable recording.
+- Root cause: The detached canvas capture relied on automatic frame delivery. The harness neither explicitly requested frames nor rejected header-only output.
+- Correction: Attach the canvas to the document, bring its page forward, use captureStream(0), draw and request the first frame before awaiting recorder start, then request subsequent frames explicitly. Reject output of 1024 bytes or less instead of treating it as usable video.
+- Verification: The repaired committed test fixture setup generated actual frames and all six original browser tests passed, including real decode/playback, pause, mute, reduced motion, cleanup and accessibility. No cached substitute test suite was used in this review.
+- File: homework01/client/e2e/frontend.spec.js.
+- Status: Verified for synthetic browser-test media; this does not establish real footage or a measured 60fps recording.
+
 ## Assignment risks to check during implementation
 
 These are review targets from the PDF, not fabricated incident records.

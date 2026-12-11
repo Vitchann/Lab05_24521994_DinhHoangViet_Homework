@@ -118,6 +118,34 @@ it('cleans up in-flight archive fetches on provider unmount', () => {
   expect(signal.aborted).toBe(true);
 });
 
+it('clears a selected stage when refreshed records no longer contain it', () => {
+  const state = { ...initialState, reels: fixtures, tournamentStage: 'simulated-stage-b' };
+  const refreshed = appReducer(state, { type: 'load/success', reels: fixtures.slice(0, 4) });
+  expect(refreshed.tournamentStage).toBe('');
+  expect(selectEvidence(refreshed).filtered).toHaveLength(4);
+});
+
+it('resumes a visible reel when the user returns to the tab without overriding manual pause', async () => {
+  let hidden = false;
+  vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+  renderReel();
+  const video = document.querySelector('video');
+  await act(async () => observers[0].callback([{ isIntersecting: true, intersectionRatio: 1 }]));
+  expect(video.play).toHaveBeenCalledTimes(1);
+  hidden = true;
+  fireEvent(document, new Event('visibilitychange'));
+  expect(video.paused).toBe(true);
+  hidden = false;
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+  expect(video.play).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole('button', { name: /Pause video:/ }));
+  hidden = true;
+  fireEvent(document, new Event('visibilitychange'));
+  hidden = false;
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+  expect(video.play).toHaveBeenCalledTimes(2);
+});
+
 it('renders filters, pagination, theme, and honest missing-video states', async () => {
   vi.stubGlobal('fetch', appFetch());
   render(<AppProvider><App /></AppProvider>);

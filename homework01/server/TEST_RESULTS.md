@@ -53,3 +53,9 @@ The rollback check injects only the counter-operation failure. The surrounding s
 No persistent user database was configured. The tests establish backend behavior in the local MongoDB harness, not a production deployment or authenticated one-person-one-vote guarantee. UI, real media, browser performance, and accessibility measurements remain unimplemented/unmeasured.
 
 The [SRV driver advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) still affects the installed driver package. The application enforces its documented standard mongodb:// explicit-host workaround, with a unit check. The driver override addresses the separate [timeout reply advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm). Neither the test result nor this mitigation is described as a clean npm audit.
+
+## Follow-up verification: 2026-12-11
+
+The unchanged backend passed syntax checks, 9 unit tests, and 13 integration tests against real temporary MongoDB 7.0.24 replica-set/standalone processes. No persistent database or production credentials were configured by this check.
+
+The production dependency audit still exits 1 with two affected package entries (mongodb and mongoose). It now lists both the existing SRV advisory and [GHSA-c5cf-gf4q-92vj](https://github.com/advisories/GHSA-c5cf-gf4q-92vj), an OIDC token-handling advisory. The latter concerns configurations combining OIDC callbacks with ENVIRONMENT properties; this application does not configure OIDC callbacks. The SRV connection restriction remains enforced. This records the finding and its applicability, not an upgrade or a clean audit.

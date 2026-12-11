@@ -22,7 +22,7 @@ export function useReelPlayback(videoUrl) {
       if (userPaused.current || motion.matches || document.hidden) return;
       video.play().then(() => {
         // A play promise may resolve after the card has left view or unmounted.
-        if (!active || !visible || userPaused.current) video.pause();
+        if (!active || !visible || userPaused.current || motion.matches || document.hidden) video.pause();
       }).catch(() => {
         if (active) setError('Autoplay unavailable. Use the play button.');
       });
@@ -40,7 +40,10 @@ export function useReelPlayback(videoUrl) {
       }
     }, { threshold: 0.75 });
     function onMotionChange() { if (motion.matches) pause(); }
-    function onVisibilityChange() { if (document.hidden) pause(); }
+    function onVisibilityChange() {
+      if (document.hidden) pause();
+      else if (visible) attemptAutoplay();
+    }
     motion.addEventListener('change', onMotionChange);
     document.addEventListener('visibilitychange', onVisibilityChange);
     observer.observe(container);

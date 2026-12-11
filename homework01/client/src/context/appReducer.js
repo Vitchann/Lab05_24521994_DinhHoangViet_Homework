@@ -21,7 +21,11 @@ export function appReducer(state, action) {
     case 'load/start':
       return { ...state, loadStatus: 'loading', loadError: '' };
     case 'load/success':
-      return { ...state, loadStatus: 'success', reels: action.reels };
+      return {
+        ...state, loadStatus: 'success', reels: action.reels,
+        tournamentStage: action.reels.some(reel => reel.tournamentStage === state.tournamentStage)
+          ? state.tournamentStage : ''
+      };
     case 'load/error':
       return { ...state, loadStatus: 'error', loadError: action.message };
     case 'endorse/start':

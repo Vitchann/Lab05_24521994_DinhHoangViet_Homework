@@ -16,7 +16,7 @@ export default function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <a className="brand" href="#main" aria-label="Frame evidence archive"><span className="brand-mark" aria-hidden="true">F</span>
-        <span>FRAME<small>TELEMETRY ARCHIVE</small></span></a>
+        <span>Frame<small>Evidence workspace</small></span></a>
       <nav aria-label="Primary navigation">
         <button type="button" aria-current={state.view === 'dashboard' ? 'page' : undefined}
           onClick={() => dispatch({ type: 'view/set', view: 'dashboard' })}>Evidence</button>
@@ -29,21 +29,21 @@ export default function App() {
     </header>
     <main id="main" tabIndex={-1}>
       <section className="hero" aria-labelledby="page-title">
-        <div><p className="eyebrow"><span className="live-dot" aria-hidden="true" /> UIT / WEB LAB 05</p>
-          <h1 id="page-title">Every frame.<br /><span>A clearer perspective.</span></h1>
-          <p className="hero-description">Explore handcam records and telemetry side by side.<br className="desktop-break" /> Review the source. Keep the evidence in context.</p>
+        <div><p className="eyebrow">UIT / LAB 05</p>
+          <h1 id="page-title">Your evidence, in focus.</h1>
+          <p className="hero-description">Browse clips, review telemetry, and keep the source in context.</p>
         </div>
-        <div className="archive-summary"><span className="summary-label">IN THE ARCHIVE</span>
-          <div><strong>{String(state.reels.length).padStart(2, '0')}</strong><span>evidence<br />records</span></div>
-          <span className="summary-note">{simulated} simulated or unverified</span>
+        <div className="archive-summary" aria-label="Archive summary">
+          <span><strong>{state.reels.length}</strong> records</span>
+          <span className="summary-note">{simulated} simulated / unverified</span>
         </div>
       </section>
       <aside className="evidence-notice" aria-label="Evidence limitations">
         <span className="notice-mark" aria-hidden="true">i</span>
-        <p><strong>Evidence, with context.</strong> Demo records are labeled simulated. FPS status is a lab threshold, not a conclusion about cheating or actual desynchronization.</p>
+        <p><strong>Demo archive.</strong> Simulated records are not verified evidence. FPS labels do not establish cheating or real desynchronization.</p>
       </aside>
       <section className="archive-section" aria-labelledby="archive-title">
-        <div className="section-heading"><div><p className="eyebrow">THE COLLECTION</p><h2 id="archive-title">{state.view === 'dashboard' ? 'Evidence library' : 'Vertical reels'}</h2></div>
+        <div className="section-heading"><h2 id="archive-title">{state.view === 'dashboard' ? 'Evidence library' : 'Vertical reels'}</h2>
           <RefreshButton /></div>
         <div className="filter-bar">
           <div className="filter-field"><label htmlFor="player-filter">Player</label>
@@ -74,9 +74,9 @@ export default function App() {
             </div></>}
       </section>
       <div className="marquee" aria-hidden="true"><div className="marquee-track">
-        {[0, 1, 2, 3].map(index => <span key={index}>SOURCE FIRST · TELEMETRY IN CONTEXT · SIMULATED DATA IS NOT VERIFIED EVIDENCE</span>)}
+        {[0, 1, 2, 3].map(index => <span key={index}>REVIEW THE SOURCE · KEEP TELEMETRY IN CONTEXT</span>)}
       </div></div>
     </main>
-    <footer className="site-footer"><span>FRAME <span aria-hidden="true">/</span> UIT LAB 05</span><p>Review carefully. Preserve context.</p><span>Demo identity · Not a verified petition</span></footer>
+    <footer className="site-footer"><span>Frame <span aria-hidden="true">/</span> UIT Lab 05</span><span>Demo identity · Not a verified petition</span></footer>
   </>;
 }

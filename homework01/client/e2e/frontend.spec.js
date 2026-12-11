@@ -6,14 +6,18 @@ test.beforeAll(async ({ browser }) => {
   await mkdir('.cache/screenshots', { recursive: true });
   // Record a silent, explicitly synthetic moving canvas to exercise the actual media engine.
   const page = await browser.newPage();
+  await page.bringToFront();
   const data = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 480; canvas.height = 720;
+    document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    const stream = canvas.captureStream(15);
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
     const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
     const chunks = [];
     recorder.ondataavailable = event => chunks.push(event.data);
+    const started = new Promise(resolve => { recorder.onstart = resolve; });
     const done = new Promise(resolve => { recorder.onstop = resolve; });
     let frame = 0;
     const draw = () => {
@@ -25,13 +29,17 @@ test.beforeAll(async ({ browser }) => {
       ctx.fillText('Not player footage', 140, 280);
       ctx.fillText('Frame ' + frame++, 180, 320);
     };
-    draw(); recorder.start();
-    const timer = setInterval(draw, 60);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    recorder.stop(); await done; clearInterval(timer);
+    draw(); recorder.start(); track.requestFrame(); await started;
+    for (let index = 0; index < 24; index++) {
+      draw(); track.requestFrame();
+      await new Promise(resolve => setTimeout(resolve, 85));
+    }
+    recorder.stop(); await done;
     stream.getTracks().forEach(track => track.stop());
+    canvas.remove();
     return Array.from(new Uint8Array(await new Blob(chunks, { type: 'video/webm' }).arrayBuffer()));
   });
+  expect(data.length, 'Synthetic video must contain recorded frames, not only a WebM header').toBeGreaterThan(1024);
   await writeFile('.cache/synthetic.webm', Buffer.from(data));
   await page.close();
 });

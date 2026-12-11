@@ -46,3 +46,11 @@ Early media tests failed because the fixed test clip was stored under .cache and
 - BLOCKED: manual React DevTools extension capture and full screen-reader/cross-browser testing were not available. Programmatic state isolation, selected axe rules, keyboard skip navigation, layout, and controls were verified.
 - BLOCKED: persistent production credentials, hosting and real identity authentication remain unconfigured. Local demo cookies are not one-person-one-vote authentication.
 - The pre-existing backend driver advisory/URI mitigation remains documented in server/TEST_RESULTS.md and README. This frontend verification does not claim a clean backend dependency audit.
+
+## Follow-up verification: 2026-12-11
+
+- Preserved the existing uncommitted UI simplification. Corrected stale stage selection after a data refresh, missing visible-tab playback resumption, and the synthetic recording's unreliable frame delivery.
+- Two new React regressions failed against the old reducer/playback code and passed after the fixes. Final React result: 14 passed, zero failed/skipped.
+- Production build passed. The original six-test Chrome suite passed with its repaired fixture recorder, not a copied/cache-only test suite. Backend regression checks also passed: 9 unit and 13 real MongoDB integration tests.
+- npm audit --omit=dev reported zero frontend production dependency findings. The backend audit remains non-clean as recorded in server/TEST_RESULTS.md.
+- Technical root causes and corrections are recorded in AUD-007 through AUD-009. No new user prompt was added to Prompt_log.md.

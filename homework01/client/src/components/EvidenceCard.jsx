@@ -4,15 +4,15 @@ import { EndorseButton } from './EndorseButton.jsx';
 export function EvidenceCard({ reel, index }) {
   return <article className="evidence-card" aria-labelledby={'reel-title-' + reel._id}>
     <div className="evidence-cover">
-      <span className="card-sequence">{String(index + 1).padStart(2, '0')} / ARCHIVE</span>
+      <div className="player-identity"><span className="player-avatar" aria-hidden="true">{reel.player.slice(0, 1)}</span>
+        <div><strong>{reel.player}</strong><span className="card-sequence">Record {String(index + 1).padStart(2, '0')}</span></div></div>
       <span className="verification">{reel.verificationStatus}</span>
-      <div className="cover-mark" aria-hidden="true"><span>+</span><span>{reel.player.toUpperCase()}</span><span>+</span></div>
-      <p>{reel.videoUrl ? 'Video available in Reels' : 'Footage not supplied'}</p>
     </div>
     <div className="card-body">
-      <p className="eyebrow">{reel.player} <span aria-hidden="true">/</span> {reel.tournamentStage}</p>
+      <p className="eyebrow">{reel.tournamentStage}</p>
       <h3 id={'reel-title-' + reel._id}>{reel.title}</h3>
       <p className="description">{reel.description}</p>
+      <p className="media-note"><span aria-hidden="true">▷</span> {reel.videoUrl ? 'Video available in Reels' : 'Footage not supplied'}</p>
       <TelemetryHud reel={reel} />
       <div className="card-footer">
         <EndorseButton reel={reel} />

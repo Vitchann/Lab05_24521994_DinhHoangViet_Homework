@@ -180,6 +180,8 @@ Additional manual report captures: take Page 2 of 2 (two cards) in the eight-rec
 
 ## Outstanding verification
 
+Follow-up review on 2026-12-11: build, 14 React tests, 6 browser tests and 22 backend tests passed after correcting stage-filter refresh, tab-return playback and synthetic recorder frame delivery. See the dated follow-up sections in both test-result files. The backend dependency audit additionally lists an [OIDC advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj); this app does not configure the affected OIDC callback flow. The audit remains non-clean, and the existing SRV restriction is retained.
+
 - BLOCKED: real authorized player footage, measured telemetry and official provenance were not supplied. There is no verified 60fps source/playback benchmark.
 - BLOCKED: persistent production credentials/hosting and real voter authentication are not configured. Local signed-cookie demo and temporary test database are verified.
 - BLOCKED: manual React DevTools extension capture and screen-reader/full cross-browser audit are not available in this automated session. Programmatic render isolation, keyboard skip navigation, target sizes, screenshots, reduced motion and selected axe rules were checked.
