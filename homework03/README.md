@@ -51,6 +51,20 @@ Writes persist before broadcasting. A single server-owned Change Stream filters 
 - JSDOM prints a harmless `HTMLCanvasElement.getContext()` diagnostic from axe. It does not fail the test run.
 - These tests do not verify an actual Firebase project, Pusher service, production browser WebSocket count, Lighthouse result, or deployment.
 
+## Render deployment
+
+The repository-root `render.yaml` defines only this homework's API web service and static client. Create a Render Blueprint from the repository and provide the prompted environment values. The Blueprint wires `CLIENT_ORIGIN` and `VITE_API_BASE_URL` to the two Render service URLs; it never stores credentials in Git.
+
+Before deployment:
+
+1. Create a MongoDB Atlas replica-set cluster and a database user. Set `MONGODB_URI` to its TLS connection string. Allow the Render service's outbound traffic in Atlas Network Access; restrict the database user to the required database.
+2. Provide Firebase project ID, service-account email, and a newly generated private key. The service-account key previously pasted into chat must be revoked and replaced; do not reuse it for deployment. Encode key line breaks as `\n` in the `FIREBASE_PRIVATE_KEY` value.
+3. Provide the Pusher Channels app ID, key, secret, and cluster. The Blueprint keeps `PUSHER_SECRET` server-side; `VITE_*` variables are public build-time configuration.
+4. After Render assigns the static site's URL, add its hostname (without scheme or port) to Firebase Authentication's authorized domains.
+5. Check `/api/health`, sign in, load both rooms, send a message, and verify delivery from a second browser before recording a deployed URL as accepted evidence.
+
+Both services use Render's Free plan for a lab demo. The API may sleep after 15 minutes without traffic, so this configuration is not always-on production hosting. A continuously available production demo needs an always-on API plan.
+
 ## Screenshot guide
 
 Capture these screens only after supplying valid services and signing in; do not use generated or simulated chat as real activity.
@@ -61,12 +75,12 @@ Capture these screens only after supplying valid services and signing in; do not
 4. **Mobile navigation:** at a viewport no wider than 600px, capture the closed room drawer and the open drawer. Include the controlling button's expanded state only if the browser accessibility inspector is also being used.
 5. **Two-session delivery:** if configured, show a message sent from one signed-in browser appearing once in another browser subscribed to the same room, then show that the other room does not receive it. Do not include Firebase tokens or private keys.
 
-No screenshots are included because Firebase/Pusher credentials and browser sessions have not been configured in this workspace.
+No screenshots are included in the repository. Local Firebase/Pusher credentials were configured for manual preview; deployed behavior and production browser evidence have not been verified.
 
 ## Limitations and manual setup still required
 
-- **BLOCKED:** Firebase Google sign-in and real Firebase Admin ID-token verification need a Firebase project and credentials.
-- **BLOCKED:** private Pusher channel subscription, message delivery, reconnect behavior and required network evidence need the user's Pusher app configuration.
-- **BLOCKED:** production deployment needs the user's hosting, MongoDB replica-set, Firebase authorized-domain and Pusher configuration. No live URL is claimed.
+- **BLOCKED:** the local Firebase Admin key was exposed in chat and must be revoked and rotated before deployment. Production Firebase verification has not been smoke-tested.
+- **BLOCKED:** production Pusher channel delivery and required network evidence have not been verified after local setup.
+- **BLOCKED:** production deployment still needs a Render Blueprint sync, Atlas replica-set URI/network allowlist, rotated Firebase service-account key, and deployed Firebase authorized domain. No live URL is claimed.
 - **NOT MEASURED:** Lighthouse Accessibility 95+, full screen-reader/manual keyboard review, and actual one-WebSocket evidence across 20+ messages.
 - The test replica set validates Change Stream mechanics locally, not multi-instance operation or a production Pusher service. Deployment is intentionally single-backend-instance for this homework.
