@@ -321,3 +321,62 @@ Report results in Vietnamese.
 - Actual generated test failures and fixes: AUD-005 and AUD-006. Initial sandbox Vite/esbuild reads required approved outside-sandbox execution; no failed run was reported as passing.
 - BLOCKED: verified real source footage/telemetry and 60fps benchmark, manual React DevTools extension capture, exhaustive screen-reader/cross-browser audit, real authentication and production hosting configuration.
 - Homework02 and Homework03 are excluded from edits and commit. Requested commit subject: feat(hw01): build accessible telemetry reels frontend.
+
+## P03–P08 — Reorganized Homework 02 and Homework 03 implementation requests
+
+- Date recorded: 2026-12-11 (Asia/Saigon).
+- AI tool: Codex.
+- Source: One Vietnamese master request supplied as an attachment, reorganized into six substantial execution prompts at the user's request. These are an execution breakdown of that single request, not separately received historical messages.
+- Shared objective: Complete the independent Homework 02 Agentic WebMCP Evidence & Chat Copilot and Homework 03 Multi-Room Real-Time Chat & Production Deploy applications in sequence.
+- Shared execution status at logging time: Not started. Record implementation results, commits, verification and limitations only as they actually occur.
+- Shared constraints: Inspect relevant rules, task plans, README files, dependencies, source and Git state before implementation; preserve working features, user changes and every Homework 01 file; do not recreate existing projects or import source across homework apps. Keep HW02/HW03 independently installable, runnable, testable and deployable. Use React 19, Vite, Express 5 and Mongoose 8 where applicable; pure reducers, split contexts, render-derived state, stable database IDs, cancellation where appropriate, semantic accessible HTML and English technical documents. Avoid deprecated APIs, unnecessary abstractions and out-of-scope features. Work autonomously; after each meaningful phase run targeted checks, fix verified defects, update the active task plan and audit only actual AI-caused failures, inspect scope and commit with Conventional Commits. Stage explicit paths only, preserve pre-existing staged/user changes, never mix HW02 and HW03 source in one commit, and do not push, reset, rebase, amend or rewrite history. Run a full suite only after each homework is complete. Continue independent work around blockers; mark unverified external integrations BLOCKED. Do not fabricate data or test results. Keep chat concise, do not print entire source files, avoid rereading the whole repository after initial review, and continue to the next phase without asking for confirmation. Report in Vietnamese.
+
+### P03 — Homework 02 foundation, evidence models and APIs
+
+- Target: `homework02/` and explicitly scoped root log/audit entries only.
+- Objective: Complete independent React/Vite and Express foundations, scripts, environment templates and ignore rules. Implement validated Mongoose evidence, telemetry, ban-timeline and community-appeal-draft models, timestamps and indexes; clearly labeled non-fabricated demo fixtures; and REST endpoints for evidence, telemetry, ban timelines and appeal drafts. Include validation, ObjectId checks, filtering/pagination where appropriate, centralized errors and suitable HTTP codes. Add focused model/API tests; update rules and task status to match actual implementation.
+- Commit themes: foundation; database models; REST APIs, using the phase-specific Conventional Commit subjects from the source request.
+- Results / verification / limitations: Implemented in HW02-scoped commits `0e603f2`, `f90d6d5`, and `c8de992`. Current final verification is summarized after P06 below.
+
+### P04 — Homework 02 state architecture and dashboard
+
+- Target: `homework02/` only.
+- Objective: Implement a pure reducer, split state/dispatch contexts, provider and hooks; derived filtering and pagination; stable database keys and cleanup of asynchronous requests. Build a responsive dashboard with navigation, evidence list, player selection, telemetry, ban-timeline comparison and loading/empty/error states, connected to the actual backend. Do not synchronize derived arrays through `useEffect`.
+- Commit themes: reducer/context architecture; responsive evidence dashboard.
+- Results / verification / limitations: Implemented in HW02-scoped commits `b12ee58` and `f5f67c2`; current final verification is summarized after P06 below.
+
+### P05 — Homework 02 WebMCP, tools and explicit consent
+
+- Target: `homework02/` only.
+- Objective: Verify official WebMCP documentation and actual browser support before coding. Feature-detect registration, schemas, read-only annotations, unregister and user-interaction APIs; document compatibility differences and preserve ordinary UI when unsupported. Implement read-only `queryEvidenceTelemetry` and `compareBanTimeline` with strict schemas, structured output and evidence references; implement validated `draftCommunityAppeal`. Require explicit approval before any mutation; validate first; rejection/cancellation must stop; never silently or automatically approve. Use a clearly identified application consent dialog if native interaction is unavailable. Build a testing panel that reuses the same handlers and does not pretend to be native browser AI. Add focused tool, validation, lifecycle and consent tests. Do not add a paid LLM unless required.
+- Commit themes: runtime lifecycle; read-only tools; appeal drafting; consent gate; agent testing interface.
+- Results / verification / limitations: Read tools and runtime integration committed in `2a91671`; explicit draft approval committed in `47527a8`. See final verification and browser limitation below.
+
+### P06 — Homework 02 security, accessibility and completion
+
+- Target: `homework02/` and HW02-scoped root log/audit entries only.
+- Objective: Add `public/llms.txt` and `public/robots.txt` documenting purpose, APIs, tools, limits and policies. Enforce the Code Contract read limit of 100 requests/minute, server validation/sanitization, suitable CORS and secret protection; treat tool/chat inputs as untrusted data and never treat robots.txt as authorization. Complete keyboard, focus, semantic, contrast, responsive and 44x44px touch-target requirements. Run focused security, API, tool, consent, lifecycle, fallback, rate-limit and build checks, then the full HW02 suite once. Finalize English README with architecture, setup, database, tools, consent, browser verification, screenshots, results and limitations. Update real task status and verified failures only; report unsupported native WebMCP honestly.
+- Commit themes: discovery/security; accessibility and tests; final documentation and verification.
+- Results / verification / limitations: Final accessibility/security/documentation changes are being finalized. Native WebMCP, persistent local MongoDB and hands-on assistive technology/mobile hardware remain unverified.
+
+### P03–P06 execution update — Homework 02
+
+- Backend: 15 tests passed, including temporary-MongoDB API/model/startup coverage and a precise 100-success/101st-429 read-limit check. Syntax check passed.
+- Frontend: 25 tests passed across 7 files, including dashboard axe scan, state, tool lifecycle, schema and consent paths. Production build passed and emitted `llms.txt` and `robots.txt`.
+- Limits: native WebMCP remains BLOCKED because installed Edge/Chrome lack `document.modelContext`; persistent user-configured MongoDB and full manual assistive-technology/mobile-device review remain unverified. No deployed service is claimed.
+- Source layout: `homework02/client/` and `homework02/server/` are independent projects. No Homework 01 or Homework 03 source was changed.
+- P07–P08 status: Pending execution after Homework 02 handover; Homework 03 will have its own `client/` and `server/` directories and source-only commits will remain homework-scoped.
+
+### P07 — Homework 03 foundation, authenticated chat backend and realtime
+
+- Target: `homework03/` and HW03-scoped root log/audit entries only.
+- Objective: Build an independent app with environment templates, scripts and ignore rules. Implement validated rooms/messages and history indexes for Community Appeal Hub (`#JusticeForHimassTanVuu`) and Hen Ho Nhung Khong Yeu (Khiem & Huong Giang). Verify Firebase Bearer ID tokens server-side, return 401 for missing/invalid/expired tokens, derive identity/role from verified claims, and never trust request-body identity or expose private keys. Implement authenticated room-list, paginated history and message-creation APIs with validation and centralized errors. Integrate room-scoped authenticated Pusher channels using `chat-message`; keep secrets server-side. Implement a scoped MongoDB Change Stream for message inserts, broadcasting once to the correct room with recovery/error handling, no duplicate watchers and graceful shutdown. Require a replica set/Atlas; mark unavailable real integration BLOCKED. Add focused model/auth/API/realtime tests.
+- Commit themes: foundation; room/message models; Firebase authentication; chat APIs; Pusher; MongoDB Change Streams.
+- Results / verification / limitations: Pending implementation.
+
+### P08 — Homework 03 client, production readiness and final acceptance
+
+- Target: `homework03/` and HW03-scoped root log/audit entries only.
+- Objective: Implement a pure reducer with split contexts for active room, messages by room, user and connection/loading/error states; deduplicate by stable `_id`. Add client Google/Firebase sign-in without exposing Admin credentials. Build the responsive two-room chat workspace, history pagination, composer, safe text rendering, accessible room navigation, and loading/empty/error states. Implement a leak-free Pusher lifecycle with stable handlers, correct subscribe/unsubscribe, room-switch/unmount cleanup and bounded reconnect behavior. Verify room isolation, auth, history, send/realtime deduplication, reconnect/cleanup, accessibility and production build. Prepare production deployment configuration and English README with architecture, local setup, secrets, Firebase/Pusher/MongoDB replica-set instructions, screenshots, tests and limitations. Deploy only if authorized credentials/services are available; otherwise document BLOCKED and manual steps. Run the full HW03 suite once after focused tests. Classify criteria PASS/FAIL/BLOCKED/NOT RUN, list commit hashes/messages and verify no commit combines HW02 and HW03 source; create no combined final commit.
+- Commit themes: state management; Google authentication; room workspace; history/composer; realtime lifecycle; accessibility/testing; deployment; final documentation.
+- Results / verification / limitations: Pending implementation.
