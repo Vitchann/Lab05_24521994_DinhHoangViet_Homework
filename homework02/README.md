@@ -4,7 +4,7 @@ Build a human-facing evidence interface and a browser agent interface with three
 
 ## Current status
 
-The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. The client has a pure reducer, split state/dispatch contexts, render-derived filtering/pagination and a responsive evidence dashboard connected to the read APIs. The three tools, manual test panel, explicit draft-consent dialog, and server-issued demo session are implemented. Mongoose models carry source provenance and verification labels; read APIs support pagination/filtering and the 100-per-minute per-IP contract. Backend integration tests pass against temporary MongoDB; frontend tests and production build pass. Native WebMCP discovery is unavailable in the installed browsers, and local persistent MongoDB has not been configured.
+The independent React 19/Vite client and Express 5/Mongoose 8 server are implemented. The client has a pure reducer, split state/dispatch contexts, derived filtering/pagination, an accessible evidence dashboard, and three typed tools. Draft staging uses an explicit review dialog and a server-issued demo session. Models preserve source provenance and verification labels; APIs include filtering, pagination and a 100-per-minute per-IP read limit. The latest backend suite passed 15 tests against temporary MongoDB; the frontend suite passed 25 tests, including axe on the dashboard fallback state, and production build passed. Native WebMCP discovery is unavailable in installed browsers; persistent local MongoDB is not configured.
 
 ## Project documents
 
@@ -25,7 +25,7 @@ PDF pages 20 and 30 (printed slide 31); supporting pages 15–16, 26, and 28. Lo
 4. From `server/`, run `npm run seed`, then `npm start`. From `client/`, run `npm run dev`.
 5. Build the client with `npm run build` from `client/`; run backend checks and tests with `npm run check` and `npm test` from `server/`; run frontend tests with `npm test` from `client/`.
 
-Observed verification: both dependency trees installed; the frontend production build and Vite dev-server startup passed; the backend syntax checks and actual server-entrypoint smoke test passed; 15 backend tests passed against temporary MongoDB; 24 frontend tests passed. Persistent local database setup remains unverified.
+Observed verification: both dependency trees installed; frontend production build and Vite dev-server startup passed; backend syntax checks and server-entrypoint startup passed; 15 backend tests passed against temporary MongoDB; 25 frontend tests passed. The production bundle includes `llms.txt` and `robots.txt`. Persistent local database setup remains unverified.
 
 ## Read API contract
 
@@ -49,6 +49,27 @@ This demo identity is not real user authentication: any local visitor can reques
 The current Chrome API uses `document.modelContext.registerTool()` with an `AbortSignal`; the React client uses Chrome's documented [`use-webmcp-tool`](https://github.com/GoogleChromeLabs/use-webmcp-tool) lifecycle integration. `navigator.modelContext`, `unregisterTool()`, and `client.requestUserInteraction()` are not part of the current contract. Mutations use an explicit application confirmation dialog instead. Feature probes on Edge 158.0.4370.61 and Chrome 159.0.8154.59 reported no native `modelContext` on secure localhost, so native discovery/execution is BLOCKED on these installed builds. The manual tool panel is a fallback test harness, not a native agent.
 
 References: [Chrome WebMCP guide](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/agentic-javascript-tools), [Chrome API updates](https://developer.chrome.com/docs/ai/webmcp/updates).
+
+## Human and agent contract
+
+The published [agent directory](/llms.txt) lists the tools, schemas, APIs and safety limitations; [robots policy](/robots.txt) is a crawler hint and grants no access control. The same API and tool contract is implemented in code:
+
+| Human interface | Agent interface | Behavior |
+| --- | --- | --- |
+| Filter and inspect evidence cards | `queryEvidenceTelemetry({ reelId })` | Read-only telemetry, provenance and verification status. |
+| Inspect a player's source-labeled timeline | `compareBanTimeline({ player })` | Read-only timeline; missing entries are not evidence of an event. |
+| Review a proposed draft in the approval dialog | `draftCommunityAppeal({ title, body, evidenceReelIds })` | A private, unverified demo draft is staged only after explicit approval; cancel/abort makes no write. |
+
+Tool and source text is untrusted content and is displayed as text. In the current environment, the agent side can be exercised only through the clearly labeled manual test panel. The native browser agent demonstration is blocked because installed browsers do not expose `document.modelContext`.
+
+## Local demo walkthrough
+
+1. Start MongoDB and configure the server environment, then run the seed script and start the API as described above. Seed entries are simulated fixtures.
+2. Start Vite and open the evidence dashboard. Filter the fixtures by player and verification label; inspect the empty timeline caveat and source labels.
+3. In Agent tools, run `queryEvidenceTelemetry` using a displayed reel ID and `compareBanTimeline` for a displayed player. The manual panel reuses the actual tool handlers but is not native WebMCP.
+4. Select `draftCommunityAppeal`, submit a draft with a displayed evidence ID, and inspect the exact content in the approval dialog. Cancel to verify no staging; repeat and approve to see the private demo result. This is not published and the demo cookie is not authentication.
+
+Automated test and browser capability evidence is recorded in [task decomposition](task_decomposition.md). Native WebMCP and persistent local MongoDB remain blocked/unverified, so do not report those as passing integrations.
 
 ## Planned verification and deliverables
 

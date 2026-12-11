@@ -70,7 +70,7 @@ export default function AgentToolsPanel() {
         </label>
         <button className="primary-button" type="submit" disabled={running}>{running ? 'Running…' : 'Run tool'}</button>
       </form>
-      {result && <pre className="tool-result" aria-label="Tool output"><code>{JSON.stringify(result, null, 2)}</code></pre>}
+      {result && <pre className="tool-result" aria-label="Tool output" aria-live="polite"><code>{JSON.stringify(result, null, 2)}</code></pre>}
       {(webmcp.telemetry.error || webmcp.timeline.error) && <p role="alert" className="tool-error">WebMCP registration failed. Human-readable evidence remains available.</p>}
     </section>
   );

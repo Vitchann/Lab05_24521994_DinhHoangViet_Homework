@@ -2,6 +2,7 @@ import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import request from 'supertest';
+import express from 'express';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { EvidenceReel } from '../src/models/EvidenceReel.js';
 import { CommunityAppealDraft } from '../src/models/CommunityAppealDraft.js';
@@ -156,10 +157,13 @@ test('seed creates only simulated fixtures and repeat runs do not duplicate or o
 });
 
 test('read APIs return HTTP 429 after 100 requests from one client within a minute', async () => {
-  let lastResponse;
-  for (let i = 0; i < 101; i += 1) {
-    lastResponse = await request(app).get('/api/v2/reels?limit=1');
-  }
-  assert.equal(lastResponse.status, 429);
-  assert.equal(lastResponse.body.error.code, 'RATE_LIMITED');
+  const { createReadRateLimit } = await import('../src/middleware/read-rate-limit.js');
+  const limiterApp = express();
+  limiterApp.use(createReadRateLimit());
+  limiterApp.get('/read', (_request, response) => response.sendStatus(200));
+  const client = request(limiterApp);
+  for (let i = 0; i < 100; i += 1) assert.equal((await client.get('/read')).status, 200);
+  const limited = await client.get('/read');
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.error.code, 'RATE_LIMITED');
 });

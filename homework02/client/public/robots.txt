@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/v2/appeal-drafts
+Disallow: /api/v2/demo-session

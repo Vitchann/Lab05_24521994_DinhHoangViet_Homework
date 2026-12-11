@@ -35,6 +35,7 @@ describe('EvidenceDashboard', () => {
   it('loads evidence and displays an explicit source-missing state', async () => {
     renderDashboard();
     expect(await screen.findByRole('heading', { name: 'Evidence reels' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#main-content');
     expect(screen.getAllByText('No source provided')).toHaveLength(12);
     expect(screen.getAllByRole('article')).toHaveLength(12);
   });

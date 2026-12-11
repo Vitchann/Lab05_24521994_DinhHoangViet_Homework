@@ -36,6 +36,8 @@ export default function EvidenceDashboard() {
   }
 
   return (
+    <>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main id="main-content" className="page-shell">
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Evidence Copilot home"><span className="brand-icon" aria-hidden="true">E</span>Fieldnotes<span className="brand-dot">.</span></a>
@@ -118,5 +120,6 @@ export default function EvidenceDashboard() {
       <div id="agent-tools"><AgentToolsPanel /></div>
       <footer className="page-footer"><span>FIELDNOTES · EVIDENCE COPILOT</span><span>Unverified data stays labeled.</span></footer>
     </main>
+    </>
   );
 }

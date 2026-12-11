@@ -17,6 +17,8 @@ html { scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; }
 a { color: var(--accent); }
 a:hover { color: #d4e6ff; }
+.skip-link { position: fixed; z-index: 10; top: 8px; left: 8px; display: inline-flex; align-items: center; padding: 0 12px; transform: translateY(-160%); border: 1px solid #a9ccff; border-radius: 8px; background: #101623; color: #fff; }
+.skip-link:focus { transform: translateY(0); }
 button, select { font: inherit; }
 button, select, a { min-height: 44px; }
 :focus-visible { outline: 3px solid #a9ccff; outline-offset: 3px; }
@@ -65,6 +67,7 @@ button, select, a { min-height: 44px; }
 .telemetry-grid dt { color: var(--muted); font-size: .67rem; }
 .telemetry-grid dd { margin: 5px 0 0; font-size: .86rem; font-variant-numeric: tabular-nums; }
 .provenance-note { min-height: 20px; margin: 10px 0 12px; color: var(--muted); font-size: .74rem; }
+.provenance-note a { display: inline-flex; min-height: 44px; align-items: center; }
 .secondary-button { min-height: 44px; padding: 0 14px; border: 1px solid #445169; border-radius: 9px; background: #202a39; color: #e3ebf6; font-size: .81rem; font-weight: 650; cursor: pointer; }
 .secondary-button:hover:not(:disabled) { border-color: #8cb7eb; background: #27364a; }
 .secondary-button:disabled { cursor: not-allowed; opacity: .5; }
@@ -113,8 +116,8 @@ dialog::backdrop { background: #05080dbb; backdrop-filter: blur(3px); }
 
 @media (max-width: 600px) {
   .page-shell { width: min(100% - 32px, 500px); }
-  .site-header { min-height: 68px; }
-  .main-nav { gap: 11px; }
+  .site-header { min-height: 68px; flex-wrap: wrap; gap: 2px 12px; padding: 10px 0; }
+  .main-nav { width: 100%; justify-content: space-between; gap: 8px; }
   .main-nav a { font-size: .75rem; }
   .hero { padding: 46px 0 29px; }
   .hero-stat { min-width: 82px; padding-left: 13px; }
