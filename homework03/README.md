@@ -1,32 +1,72 @@
-# Homework 03: Multi-Room Real-Time Chat & Production Deploy
+# Homework 03: Multi-Room Real-Time Chat
 
-Build two isolated real-time chat rooms with Firebase Google sign-in, token-verified API access, MongoDB Change Streams, Pusher, accessible responsive layout, and production deployment.
+An independent two-room chat client and API for the Lab 05 assignment. The client uses React 19, Vite, Firebase modular sign-in and Pusher Channels. The API uses Express 5, Mongoose 8, Firebase Admin token verification, and MongoDB Change Streams.
 
-## Current status
+## Project layout
 
-Documentation and a placeholder environment template only. There is no client/server implementation, package manifest, lockfile, executable script, tested demo, or deployment in this folder yet. Installation and runtime behavior have not been verified.
+- `client/`: independent React/Vite app, Firebase browser configuration, and Pusher client lifecycle.
+- `server/`: independent Express/Mongoose API, Firebase Admin verification, private channel authorization, and Change Stream fanout.
+- `client/.env.example`, `server/.env.example`: separate templates; all secrets are server-only.
+- [Project rules](project_rule.md), [task decomposition and verification evidence](task_decomposition.md), [Prompt log](../Prompt_log.md), [AI failure audit](../AI_FAILURE_AUDIT.md).
+- Repository: [Vitchann/Lab05_24521994_DinhHoangViet_Homework](https://github.com/Vitchann/Lab05_24521994_DinhHoangViet_Homework). No production deployment URL is available yet.
 
-## Project documents
+## Rooms
 
-- [Project rules](project_rule.md): architecture, constraints, and homework-specific contracts.
-- [Task decomposition](task_decomposition.md): implementation order, dependencies, and acceptance criteria.
-- [Environment template](.env.example): planned public/server variables; contains no real credentials.
-- [Prompt log](../Prompt_log.md) and [AI failure audit](../AI_FAILURE_AUDIT.md): shared governance records with homework-specific entries.
+- `community-appeal-hub` — Community Appeal Hub (`#JusticeForHimassTanVuu`)
+- `hen-ho-nhung-khong-yeu` — Hen Ho Nhung Khong Yeu (Khiem & Huong Giang)
 
-## Assignment source
+Room IDs are an explicit server allowlist. Any verified account may join either assignment room; this lab does not define a per-user membership table. The examples above name the assignment's rooms; the application does not seed claims or messages about real events or people.
 
-PDF pages 21 and 31 (printed slide 32); supporting pages 13–14, 25–27, and 32. Local reference: `C:/Users/LENOVO/Downloads/Lab 5 Web.pdf`. This external source is not copied into the repository. Assignment claims are not independently verified facts. Follow the user's requested folder and document names instead of copying the slide's single-project repository tree.
+## Local setup
 
-## Planned independent setup
+Use Node.js 22.12 or later. This app needs MongoDB running as a replica set because MongoDB Change Streams do not work on a standalone server.
 
-1. Implement this homework's own `client/` (React 19 + Vite) and `server/` (Express 5 + Mongoose 8), with package manifests and lockfiles under this folder.
-2. Select a supported Node.js release compatible with the chosen packages and record the exact version.
-3. Use this folder's `.env.example` to populate local `server/.env` and `client/.env` separately. Keep only public VITE-prefixed values in the client; never copy server secrets into the browser environment.
-4. Configure this homework's own database and any external services, then install from its own lockfiles.
-5. Once scripts exist and have been run, replace this planned procedure with exact install, start, build, and test commands and expected ports. Do not run nonexistent npm scripts as if setup were complete.
+1. Start a local replica set, for example `mongod --dbpath <local-data-directory> --replSet rs0`, then run `rs.initiate()` once in `mongosh`. An independently configured Atlas replica-set URI can also be used.
+2. Copy `server/.env.example` to `server/.env`. Fill in `MONGODB_URI`, `CLIENT_ORIGIN`, Firebase Admin project ID/client email/private key, and Pusher app ID/key/secret/cluster. In the private key, encode line breaks as `\n`. Never put the Admin private key in the client environment.
+3. Copy `client/.env.example` to `client/.env`. Set the public Firebase Web app values, public Pusher key/cluster, and `VITE_API_BASE_URL=http://127.0.0.1:3003`. `VITE_*` settings are public browser values.
+4. Enable Google as a Firebase Authentication provider and allow the local browser host in Firebase Authorized Domains. Configure the Pusher app's cluster to match both environment files.
+5. Run `npm ci` separately from `server/` and `client/`.
+6. Run `npm start` in `server/`; in another terminal run `npm run dev` in `client/` and open the printed Vite URL.
 
-Requires independently configured MongoDB replica set/Atlas, Firebase project with Google sign-in, Pusher application/private-channel authorization, and client/API hosting. No external services have been configured and no deployment has been performed.
+The client has no message seed. New rooms display their empty state. Messages created during API integration tests exist only in temporary test databases.
 
-## Planned verification and deliverables
+## API contract
 
-Follow the acceptance criteria in the task decomposition. Record actual reducer/API/manual/browser evidence and any required concurrency checks. Deliver this homework independently, with environment setup, implemented API/code contract, source provenance, demo instructions, and known limitations. Repository/demo/deployment URLs are pending; none are claimed.
+All endpoints except the health probe require `Authorization: Bearer <Firebase ID token>`:
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/health` | Process health probe; does not disclose service configuration. |
+| `GET /api/rooms` | Return the two allowed rooms. |
+| `GET /api/rooms/:roomId/messages?page=1&limit=50` | Return room-scoped, oldest-first page of message history. |
+| `POST /api/rooms/:roomId/messages` | Persist `{ "text": "..." }`; identity and role are derived from the verified token. |
+| `POST /api/pusher/auth` | Verify token and room allowlist, then sign a `private-room-<roomId>` subscription. |
+
+Writes persist before broadcasting. A single server-owned Change Stream filters inserts to allowed rooms and publishes `chat-message` to the matching private Pusher channel. Client history and incoming events merge by stable MongoDB `_id`. The REST server and Change Stream each validate the room scope.
+
+## Checks run
+
+- `server/`: `npm.cmd test` — 10 tests passed against temporary one-node MongoDB replica sets; includes actual server-entrypoint health smoke, token/write validation, pagination, private-channel authorization, 50 rapid Change Stream inserts, stream recovery/shutdown, and transient delivery retry. `npm.cmd run check` passed.
+- `client/`: `npm.cmd test` — 10 tests passed across 5 files; includes reducer deduplication and sign-out clearing, token headers, mocked Pusher room-switch/StrictMode cleanup, keyboard drawer/room-switch history cleanup, axe WCAG 2.1 A/AA scans, and selected 4.5:1 contrast pairs. `npm.cmd run build` passed.
+- JSDOM prints a harmless `HTMLCanvasElement.getContext()` diagnostic from axe. It does not fail the test run.
+- These tests do not verify an actual Firebase project, Pusher service, production browser WebSocket count, Lighthouse result, or deployment.
+
+## Screenshot guide
+
+Capture these screens only after supplying valid services and signing in; do not use generated or simulated chat as real activity.
+
+1. **Sign-in:** the Google sign-in card with browser URL visible; no credentials or tokens in the image.
+2. **Desktop, first room:** Community Appeal Hub selected, room heading, connection status, message history, and composer visible.
+3. **Desktop, second room:** Hen Ho Nhung Khong Yeu selected, showing that its history belongs to its own room.
+4. **Mobile navigation:** at a viewport no wider than 600px, capture the closed room drawer and the open drawer. Include the controlling button's expanded state only if the browser accessibility inspector is also being used.
+5. **Two-session delivery:** if configured, show a message sent from one signed-in browser appearing once in another browser subscribed to the same room, then show that the other room does not receive it. Do not include Firebase tokens or private keys.
+
+No screenshots are included because Firebase/Pusher credentials and browser sessions have not been configured in this workspace.
+
+## Limitations and manual setup still required
+
+- **BLOCKED:** Firebase Google sign-in and real Firebase Admin ID-token verification need a Firebase project and credentials.
+- **BLOCKED:** private Pusher channel subscription, message delivery, reconnect behavior and required network evidence need the user's Pusher app configuration.
+- **BLOCKED:** production deployment needs the user's hosting, MongoDB replica-set, Firebase authorized-domain and Pusher configuration. No live URL is claimed.
+- **NOT MEASURED:** Lighthouse Accessibility 95+, full screen-reader/manual keyboard review, and actual one-WebSocket evidence across 20+ messages.
+- The test replica set validates Change Stream mechanics locally, not multi-instance operation or a production Pusher service. Deployment is intentionally single-backend-instance for this homework.

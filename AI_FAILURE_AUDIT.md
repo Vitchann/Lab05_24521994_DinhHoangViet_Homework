@@ -152,13 +152,13 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - Files: `homework03/server/src/routes/chat-routes.js`, `homework03/server/src/app.js`, `homework03/server/test/chat.test.js`.
 - Status: Fixed and verified.
 
-### AUD-015 - Two small-text color pairs failed the lab contrast threshold
+### AUD-015 - Several muted and accent text colors failed the contrast threshold
 
 - Date / scope: 2026-12-11, Homework 03 client accessibility (P08).
-- Observed failure: The newly added contrast regression measured room subtitle text at 4.41:1 and composer helper text at 3.83:1 on their light backgrounds, below the 4.5:1 target.
+- Observed failure: The contrast regression measured several small-text/icon pairs below 4.5:1, including room subtitle text at 4.41:1, composer helper text at 3.83:1, message timestamps at 4.08:1, room icon text at 4.11:1, and additional accent pairs.
 - Root cause: Muted foreground colors were selected by appearance without calculating relative luminance.
-- Correction: Darkened both foreground colors and added both exact pairs to the regression check.
-- Verification: `npm.cmd test -- --reporter=dot` from `homework03/client/` passed 9 tests across 4 files, including all listed text pairs and the axe sign-in scan.
+- Correction: Darkened muted helper text, timestamp, accent wordmark, welcome icon, room avatar, lock and chevron foregrounds. Added the exact foreground/background palette pairs to the regression check.
+- Verification: `npm.cmd test -- --reporter=dot src/components/Accessibility.test.jsx` passed both tests, including all listed contrast pairs and the axe sign-in scan. The final complete client suite is recorded in the HW03 task plan.
 - Files: `homework03/client/src/styles.css`, `homework03/client/src/components/Accessibility.test.jsx`.
 - Status: Verified.
 

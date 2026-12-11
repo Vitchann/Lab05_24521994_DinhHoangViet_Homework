@@ -357,7 +357,7 @@ Report results in Vietnamese.
 - Target: `homework02/` and HW02-scoped root log/audit entries only.
 - Objective: Add `public/llms.txt` and `public/robots.txt` documenting purpose, APIs, tools, limits and policies. Enforce the Code Contract read limit of 100 requests/minute, server validation/sanitization, suitable CORS and secret protection; treat tool/chat inputs as untrusted data and never treat robots.txt as authorization. Complete keyboard, focus, semantic, contrast, responsive and 44x44px touch-target requirements. Run focused security, API, tool, consent, lifecycle, fallback, rate-limit and build checks, then the full HW02 suite once. Finalize English README with architecture, setup, database, tools, consent, browser verification, screenshots, results and limitations. Update real task status and verified failures only; report unsupported native WebMCP honestly.
 - Commit themes: discovery/security; accessibility and tests; final documentation and verification.
-- Results / verification / limitations: Final accessibility/security/documentation changes are being finalized. Native WebMCP, persistent local MongoDB and hands-on assistive technology/mobile hardware remain unverified.
+- Results / verification / limitations: Final accessibility/security/documentation changes committed as `19fa20d`. Native WebMCP, persistent local MongoDB and hands-on assistive technology/mobile hardware remain unverified.
 
 ### P03–P06 execution update — Homework 02
 
@@ -365,18 +365,25 @@ Report results in Vietnamese.
 - Frontend: 25 tests passed across 7 files, including dashboard axe scan, state, tool lifecycle, schema and consent paths. Production build passed and emitted `llms.txt` and `robots.txt`.
 - Limits: native WebMCP remains BLOCKED because installed Edge/Chrome lack `document.modelContext`; persistent user-configured MongoDB and full manual assistive-technology/mobile-device review remain unverified. No deployed service is claimed.
 - Source layout: `homework02/client/` and `homework02/server/` are independent projects. No Homework 01 or Homework 03 source was changed.
-- P07–P08 status: Pending execution after Homework 02 handover; Homework 03 will have its own `client/` and `server/` directories and source-only commits will remain homework-scoped.
 
 ### P07 — Homework 03 foundation, authenticated chat backend and realtime
 
 - Target: `homework03/` and HW03-scoped root log/audit entries only.
 - Objective: Build an independent app with environment templates, scripts and ignore rules. Implement validated rooms/messages and history indexes for Community Appeal Hub (`#JusticeForHimassTanVuu`) and Hen Ho Nhung Khong Yeu (Khiem & Huong Giang). Verify Firebase Bearer ID tokens server-side, return 401 for missing/invalid/expired tokens, derive identity/role from verified claims, and never trust request-body identity or expose private keys. Implement authenticated room-list, paginated history and message-creation APIs with validation and centralized errors. Integrate room-scoped authenticated Pusher channels using `chat-message`; keep secrets server-side. Implement a scoped MongoDB Change Stream for message inserts, broadcasting once to the correct room with recovery/error handling, no duplicate watchers and graceful shutdown. Require a replica set/Atlas; mark unavailable real integration BLOCKED. Add focused model/auth/API/realtime tests.
 - Commit themes: foundation; room/message models; Firebase authentication; chat APIs; Pusher; MongoDB Change Streams.
-- Results / verification / limitations: Pending implementation.
+- Results / verification / limitations: Backend implementation committed as `a22e6d5`; 10 tests pass against temporary MongoDB replica sets and syntax check passes. External Firebase/Pusher service credentials are not configured.
+
+### P07–P08 execution update — Homework 03 (in progress)
+
+- P07 backend/client foundations now exist in isolated `homework03/server/` and `homework03/client/` projects with separate lockfiles and public/server-only environment templates.
+- Backend suite: 10 tests pass against temporary MongoDB replica sets, covering actual entrypoint startup/health, auth/write authorization, private-channel signing, room-scoped paginated history, 50 insert fanout, stream retry/close, and Pusher transient-failure retry. Syntax check passes.
+- Client suite: 10 tests pass across 5 files; production Vite build passes. Coverage includes reducer deduplication/sign-out cleanup, bearer-header behavior, mocked room subscription/unmount/StrictMode cleanup, mobile drawer focus/Escape and abortable history, axe scans, and text contrast pairs.
+- AI failures recorded: AUD-014 (missing route module) and AUD-015/016 (contrast and test query assumptions), all corrected and rechecked.
+- P08 remains in progress. Real Firebase/Pusher settings are not present; login, network channel delivery/one-socket evidence, Lighthouse, production deployment and two-browser screenshots remain BLOCKED or unmeasured. Do not claim those integrations passed.
 
 ### P08 — Homework 03 client, production readiness and final acceptance
 
 - Target: `homework03/` and HW03-scoped root log/audit entries only.
 - Objective: Implement a pure reducer with split contexts for active room, messages by room, user and connection/loading/error states; deduplicate by stable `_id`. Add client Google/Firebase sign-in without exposing Admin credentials. Build the responsive two-room chat workspace, history pagination, composer, safe text rendering, accessible room navigation, and loading/empty/error states. Implement a leak-free Pusher lifecycle with stable handlers, correct subscribe/unsubscribe, room-switch/unmount cleanup and bounded reconnect behavior. Verify room isolation, auth, history, send/realtime deduplication, reconnect/cleanup, accessibility and production build. Prepare production deployment configuration and English README with architecture, local setup, secrets, Firebase/Pusher/MongoDB replica-set instructions, screenshots, tests and limitations. Deploy only if authorized credentials/services are available; otherwise document BLOCKED and manual steps. Run the full HW03 suite once after focused tests. Classify criteria PASS/FAIL/BLOCKED/NOT RUN, list commit hashes/messages and verify no commit combines HW02 and HW03 source; create no combined final commit.
 - Commit themes: state management; Google authentication; room workspace; history/composer; realtime lifecycle; accessibility/testing; deployment; final documentation.
-- Results / verification / limitations: Pending implementation.
+- Results / verification / limitations: Client implemented in a separate project; 10 tests pass across 5 files and production build passes. Deployment, real two-browser realtime, Lighthouse and configured Firebase/Pusher flows remain blocked or unmeasured.
