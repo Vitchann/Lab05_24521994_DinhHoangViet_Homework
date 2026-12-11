@@ -142,6 +142,36 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - Files: `homework02/client/src/state/ConsentContext.jsx`; `homework02/client/src/state/ConsentContext.test.jsx`; `homework02/client/src/tools/definitions.js`; `homework02/client/src/tools/definitions.test.js`.
 - Status: Verified.
 
+### AUD-014 - HW03 API imported a route module that was absent from the scaffold
+
+- Date / scope: 2026-12-11, Homework 03 backend (P07).
+- Observed failure: The first `npm.cmd test` run failed during module loading with `ERR_MODULE_NOT_FOUND` for `server/src/routes/chat-routes.js`; the package syntax check alone did not catch this unresolved import.
+- Root cause: The initial backend scaffold included the app import/controller but omitted the route module file.
+- Correction: Added `chat-routes.js` with the authenticated room, history, message-write, and private Pusher authorization routes.
+- Verification: The full backend integration suite then passed. Subsequent route tests also confirmed form-urlencoded Pusher auth, and the final suite includes API auth and replica-set Change Stream coverage.
+- Files: `homework03/server/src/routes/chat-routes.js`, `homework03/server/src/app.js`, `homework03/server/test/chat.test.js`.
+- Status: Fixed and verified.
+
+### AUD-015 - Two small-text color pairs failed the lab contrast threshold
+
+- Date / scope: 2026-12-11, Homework 03 client accessibility (P08).
+- Observed failure: The newly added contrast regression measured room subtitle text at 4.41:1 and composer helper text at 3.83:1 on their light backgrounds, below the 4.5:1 target.
+- Root cause: Muted foreground colors were selected by appearance without calculating relative luminance.
+- Correction: Darkened both foreground colors and added both exact pairs to the regression check.
+- Verification: `npm.cmd test -- --reporter=dot` from `homework03/client/` passed 9 tests across 4 files, including all listed text pairs and the axe sign-in scan.
+- Files: `homework03/client/src/styles.css`, `homework03/client/src/components/Accessibility.test.jsx`.
+- Status: Verified.
+
+### AUD-016 - A drawer regression queried an intentionally hidden navigation landmark
+
+- Date / scope: 2026-12-11, Homework 03 responsive room drawer test (P08).
+- Observed failure: Testing Library could not find the room navigation by accessible role while the mobile drawer was closed. The component intentionally sets `aria-hidden` and `inert` in that state.
+- Root cause: The test attempted to query hidden content from the accessibility tree instead of inspecting the DOM element's hidden-state attributes.
+- Correction: The test locates the drawer by its stable controlled ID, then asserts `aria-hidden`, `inert`, focus entry, Escape-close focus restoration and room switching.
+- Verification: `npm.cmd test -- --reporter=dot src/components/ChatWorkspace.test.jsx` passed the interaction and axe checks.
+- Files: `homework03/client/src/components/ChatWorkspace.test.jsx`.
+- Status: Verified.
+
 ## Assignment risks to check during implementation
 
 These are review targets from the PDF, not fabricated incident records.
