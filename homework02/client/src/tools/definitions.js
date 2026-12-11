@@ -1,4 +1,4 @@
-import { getJson } from '../lib/api.js';
+import { getJson, postJson } from '../lib/api.js';
 
 function strictObject(value, allowed, required) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Input must be a JSON object.');
@@ -90,4 +90,58 @@ export function createReadToolDefinitions(readJson = getJson) {
       },
     },
   ];
+}
+
+export function createDraftToolDefinition(requestApproval, readJson = getJson, writeJson = postJson) {
+  return {
+    name: 'draftCommunityAppeal',
+    description: 'Prepares an unverified community appeal draft for explicit human review before private demo staging.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', minLength: 3, maxLength: 160, description: 'Draft heading.' },
+        body: { type: 'string', minLength: 20, maxLength: 5000, description: 'Unverified draft text for the human to review.' },
+        evidenceReelIds: {
+          type: 'array', maxItems: 10, uniqueItems: true,
+          items: { type: 'string', pattern: '^[a-fA-F0-9]{24}$' },
+          description: 'Database IDs of evidence reels to attach.',
+        },
+      },
+      required: ['title', 'body', 'evidenceReelIds'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, consequentialHint: true, untrustedContentHint: true },
+    async execute(input, { signal } = {}) {
+      return asToolResult(signal, async () => {
+        const value = strictObject(input, ['title', 'body', 'evidenceReelIds'], ['title', 'body', 'evidenceReelIds']);
+        if (typeof value.title !== 'string' || value.title.trim().length < 3 || value.title.trim().length > 160) {
+          throw new Error('title must be 3–160 characters.');
+        }
+        if (typeof value.body !== 'string' || value.body.trim().length < 20 || value.body.trim().length > 5000) {
+          throw new Error('body must be 20–5000 characters.');
+        }
+        if (!Array.isArray(value.evidenceReelIds) || value.evidenceReelIds.length > 10
+          || value.evidenceReelIds.some((id) => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id))
+          || new Set(value.evidenceReelIds).size !== value.evidenceReelIds.length) {
+          throw new Error('evidenceReelIds must contain up to 10 unique evidence IDs.');
+        }
+        const evidence = await Promise.all(value.evidenceReelIds.map(async (id) => {
+          const response = await readJson(`/api/v2/reels/${id}`, signal);
+          return response.item;
+        }));
+        const draftPreview = { title: value.title.trim(), body: value.body.trim(), evidence };
+        const approved = await requestApproval(draftPreview, signal);
+        if (signal?.aborted) throw new DOMException('The request was cancelled.', 'AbortError');
+        if (!approved) return { status: 'cancelled', message: 'No draft was staged.' };
+        await readJson('/api/v2/demo-session', signal);
+        if (signal?.aborted) throw new DOMException('The request was cancelled.', 'AbortError');
+        const response = await writeJson('/api/v2/appeal-drafts', {
+          title: draftPreview.title,
+          body: draftPreview.body,
+          evidenceReelIds: value.evidenceReelIds,
+        }, { 'X-Human-Consent': 'approved' }, signal);
+        return { status: 'staged', item: response.item, notice: 'Private demo draft only; not published and not a verified claim.' };
+      });
+    },
+  };
 }

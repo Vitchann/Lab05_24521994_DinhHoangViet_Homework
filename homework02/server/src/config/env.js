@@ -8,5 +8,6 @@ export const env = Object.freeze({
   port,
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://127.0.0.1:5173',
   mongoUri: process.env.MONGODB_URI || '',
+  demoIdentitySecret: process.env.DEMO_IDENTITY_SECRET || '',
   nodeEnv: process.env.NODE_ENV || 'development',
 });

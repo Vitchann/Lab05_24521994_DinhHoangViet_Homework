@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEvidenceWebMCP } from '../tools/useEvidenceWebMCP.jsx';
-import { createReadToolDefinitions } from '../tools/definitions.js';
+import { createDraftToolDefinition, createReadToolDefinitions } from '../tools/definitions.js';
+import { useConsentRequest } from '../state/ConsentContext.jsx';
 
 export default function AgentToolsPanel() {
   const webmcp = useEvidenceWebMCP();
-  const definitions = useMemo(() => createReadToolDefinitions(), []);
+  const requestApproval = useConsentRequest();
+  const definitions = useMemo(() => [
+    ...createReadToolDefinitions(),
+    createDraftToolDefinition(requestApproval),
+  ], [requestApproval]);
   const [selectedName, setSelectedName] = useState(definitions[0].name);
   const [input, setInput] = useState('{\n  "reelId": "000000000000000000000000"\n}');
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const requestController = useRef(null);
-  const status = [webmcp.telemetry, webmcp.timeline];
+  const status = [webmcp.telemetry, webmcp.timeline, webmcp.draft];
   const selected = definitions.find((tool) => tool.name === selectedName);
 
   useEffect(() => () => requestController.current?.abort(), []);
@@ -50,9 +55,12 @@ export default function AgentToolsPanel() {
           <select value={selectedName} onChange={(event) => {
             const next = definitions.find((tool) => tool.name === event.target.value);
             setSelectedName(next.name);
-            setInput(next.name === 'queryEvidenceTelemetry'
-              ? '{\n  "reelId": "000000000000000000000000"\n}'
-              : '{\n  "player": "Himass"\n}');
+            const examples = {
+              queryEvidenceTelemetry: '{\n  "reelId": "000000000000000000000000"\n}',
+              compareBanTimeline: '{\n  "player": "Himass"\n}',
+              draftCommunityAppeal: '{\n  "title": "Community appeal draft",\n  "body": "Unverified text for human review. No claim is asserted as fact.",\n  "evidenceReelIds": []\n}',
+            };
+            setInput(examples[next.name]);
           }}>
             {definitions.map((definition) => <option key={definition.name} value={definition.name}>{definition.name}</option>)}
           </select>

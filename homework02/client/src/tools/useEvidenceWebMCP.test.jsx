@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useEvidenceWebMCP } from './useEvidenceWebMCP.jsx';
+import { ConsentProvider } from '../state/ConsentContext.jsx';
 
 function ToolStatus() {
   const { telemetry, timeline } = useEvidenceWebMCP();
@@ -21,12 +22,12 @@ it('registers each read tool through the framework hook and aborts its lifecycle
     }),
   };
 
-  const view = render(<StrictMode><ToolStatus /></StrictMode>);
+  const view = render(<ConsentProvider><StrictMode><ToolStatus /></StrictMode></ConsentProvider>);
   await waitFor(() => expect(screen.getByText('true:true:true')).toBeInTheDocument());
   expect(registrations.some(({ tool }) => tool.name === 'queryEvidenceTelemetry')).toBe(true);
   expect(registrations.some(({ tool }) => tool.name === 'compareBanTimeline')).toBe(true);
   const activeSignals = registrations.filter(({ signal }) => signal && !signal.aborted).map(({ signal }) => signal);
-  expect(activeSignals).toHaveLength(2);
+  expect(activeSignals).toHaveLength(3);
   view.unmount();
   expect(activeSignals.every((signal) => signal.aborted)).toBe(true);
 });

@@ -4,7 +4,7 @@ Build a human-facing evidence interface and a browser agent interface with three
 
 ## Current status
 
-The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. The client has a pure reducer, split state/dispatch contexts, render-derived filtering/pagination and an accessible responsive evidence dashboard connected to the read APIs. Mongoose models for evidence reels/telemetry, sourced ban timeline entries, and appeal drafts enforce validation and provenance fields. Read APIs support pagination/filtering and a 100-per-minute per-IP limit. Backend tests pass against a temporary MongoDB instance; frontend tests and production build pass. Agent tools and the consent-based draft workflow are still in progress. Persistent local MongoDB setup and repeat seeding remain pending.
+The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. The client has a pure reducer, split state/dispatch contexts, render-derived filtering/pagination and a responsive evidence dashboard connected to the read APIs. The three tools, manual test panel, explicit draft-consent dialog, and server-issued demo session are implemented. Mongoose models carry source provenance and verification labels; read APIs support pagination/filtering and the 100-per-minute per-IP contract. Backend integration tests pass against temporary MongoDB; frontend tests and production build pass. Native WebMCP discovery is unavailable in the installed browsers, and local persistent MongoDB has not been configured.
 
 ## Project documents
 
@@ -17,15 +17,15 @@ The independent React 19/Vite client and Express 5/Mongoose 8 server foundations
 
 PDF pages 20 and 30 (printed slide 31); supporting pages 15–16, 26, and 28. Local reference: `C:/Users/LENOVO/Downloads/Lab 5 Web.pdf`. This external source is not copied into the repository. Assignment claims are not independently verified facts. Follow the user's requested folder and document names instead of copying the slide's single-project repository tree.
 
-## Independent setup (foundation)
+## Independent setup
 
 1. Use Node.js 22.12 or later.
 2. Install the client and server independently with `npm ci` from `client/` and `server/`.
-3. Copy `server/.env.example` to `server/.env` and configure `MONGODB_URI`. Copy `client/.env.example` to `client/.env`; `VITE_API_BASE_URL` may remain empty to use the Vite `/api` proxy to `http://127.0.0.1:3002`.
-4. Start the API with `npm start` from `server/`, then start the client with `npm run dev` from `client/`.
-5. Build the client with `npm run build` from `client/`; run backend checks with `npm run check` from `server/`.
+3. Copy `server/.env.example` to `server/.env`. Set `MONGODB_URI` and generate a random server-only `DEMO_IDENTITY_SECRET` of at least 32 characters. For PowerShell, generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Copy `client/.env.example` to `client/.env`; `VITE_API_BASE_URL` may remain empty to use the Vite `/api` proxy to `http://127.0.0.1:3002`.
+4. From `server/`, run `npm run seed`, then `npm start`. From `client/`, run `npm run dev`.
+5. Build the client with `npm run build` from `client/`; run backend checks and tests with `npm run check` and `npm test` from `server/`; run frontend tests with `npm test` from `client/`.
 
-Observed so far: both dependency trees installed, the server syntax check passed, and the client production build passed. API startup against MongoDB remains unverified until a database URI is configured.
+Observed verification: both dependency trees installed; the frontend production build and Vite dev-server startup passed; the backend syntax checks and actual server-entrypoint smoke test passed; 15 backend tests passed against temporary MongoDB; 24 frontend tests passed. Persistent local database setup remains unverified.
 
 ## Read API contract
 
@@ -36,7 +36,13 @@ Observed so far: both dependency trees installed, the server syntax check passed
 
 Read endpoints reject unknown query parameters and malformed ObjectIds, return 404 for missing reels, and return HTTP 429 after 100 reads per minute per client IP. The current limiter is in-memory and intended for this single-process lab server, not a multi-instance deployment.
 
-A browser with the verified WebMCP API is needed for the agent demo; ordinary browsers must retain the human workflow. No verified ban logs or telemetry have been supplied. Server authorization for persisted drafts must be selected and documented before writes are enabled.
+Draft endpoints:
+
+- `GET /api/v2/demo-session` issues a signed, HttpOnly, SameSite=Strict demo cookie in development.
+- `GET /api/v2/appeal-drafts` returns only drafts belonging to that demo session.
+- `POST /api/v2/appeal-drafts` requires that cookie, the configured same-origin request, and the explicit `X-Human-Consent: approved` marker emitted only after the UI approval dialog.
+
+This demo identity is not real user authentication: any local visitor can request a session. The server refuses demo sessions and draft writes when `NODE_ENV=production`; use real authentication and authorization before any public deployment. The consent header is part of the demo contract, not proof against a caller deliberately bypassing the UI. No verified ban records or telemetry have been supplied.
 
 ## WebMCP compatibility note
 

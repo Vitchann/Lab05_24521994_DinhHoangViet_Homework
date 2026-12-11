@@ -11,7 +11,15 @@ const banTimelineRecordSchema = new Schema({
   },
   eventDate: { type: Date, default: null },
   summary: { type: String, required: true, trim: true, maxlength: 1000 },
-  sourceUrl: { type: String, trim: true, default: null },
+  sourceUrl: {
+    type: String,
+    trim: true,
+    default: null,
+    validate: {
+      validator: (value) => value === null || /^https?:\/\//i.test(value),
+      message: 'sourceUrl must use HTTP or HTTPS.',
+    },
+  },
   sourceName: { type: String, trim: true, maxlength: 160, default: '' },
   verificationStatus: {
     type: String,

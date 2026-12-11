@@ -93,6 +93,15 @@ button, select, a { min-height: 44px; }
 .primary-button:disabled { cursor: wait; opacity: .65; }
 .tool-result { max-height: 360px; overflow: auto; margin: 18px 0 0; padding: 16px; border: 1px solid #344257; border-radius: 10px; background: #0b1018; color: #d9e8fd; font-size: .79rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tool-error { color: #ffdce0; }
+dialog { width: min(600px, calc(100% - 32px)); max-height: min(86dvh, 760px); padding: 0; overflow: auto; border: 1px solid #52627a; border-radius: 16px; background: #151d29; color: #edf2fa; box-shadow: 0 24px 90px #000b; }
+dialog::backdrop { background: #05080dbb; backdrop-filter: blur(3px); }
+.consent-content { padding: 24px; }
+.consent-content h2 { margin: 0 0 12px; font-size: 1.45rem; letter-spacing: -.03em; }
+.consent-content h3 { margin: 18px 0 8px; font-size: 1rem; }
+.consent-content pre { max-height: 280px; overflow: auto; padding: 14px; border: 1px solid #354256; border-radius: 9px; background: #0b1018; color: #f0f3f8; font: inherit; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.consent-content ul { padding-left: 22px; color: #ced8e6; line-height: 1.6; }
+.consent-warning { padding: 12px; border-left: 3px solid #e0b45e; background: #292319; color: #f4ddb0; font-size: .85rem; line-height: 1.5; }
+.consent-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .page-footer { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0 30px; border-top: 1px solid var(--border); color: #a5afbf; font-size: .69rem; letter-spacing: .04em; }
 
 @media (max-width: 850px) {
@@ -118,6 +127,8 @@ button, select, a { min-height: 44px; }
   .tool-panel-heading { align-items: flex-start; flex-direction: column; }
   .tool-form { grid-template-columns: 1fr; }
   .tool-form .primary-button { width: 100%; }
+  .consent-actions { flex-direction: column-reverse; }
+  .consent-actions button { width: 100%; }
   .page-footer { align-items: flex-start; flex-direction: column; }
   .page-footer { gap: 7px; }
 }

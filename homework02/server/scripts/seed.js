@@ -1,6 +1,7 @@
 import { connectDatabase } from '../src/config/database.js';
 import { env } from '../src/config/env.js';
 import { EvidenceReel } from '../src/models/EvidenceReel.js';
+import { pathToFileURL } from 'node:url';
 
 const fixtures = [
   {
@@ -33,21 +34,31 @@ const fixtures = [
   },
 ];
 
-try {
-  await connectDatabase(env.mongoUri);
+export async function seedEvidenceReels(model = EvidenceReel) {
   for (const fixture of fixtures) {
-    await EvidenceReel.updateOne(
+    await model.updateOne(
       { title: fixture.title },
       { $setOnInsert: fixture },
       { upsert: true },
     );
   }
-  console.info(`Seeded ${fixtures.length} simulated evidence fixtures.`);
-  process.exitCode = 0;
-} catch (error) {
-  console.error(`Seed failed: ${error.message}`);
-  process.exitCode = 1;
-} finally {
-  const mongoose = await import('mongoose');
-  await mongoose.default.disconnect();
+
+  return fixtures.length;
+}
+
+const isDirectExecution = process.argv[1]
+  && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectExecution) {
+  try {
+    await connectDatabase(env.mongoUri);
+    const total = await seedEvidenceReels();
+    console.info(`Seeded ${total} simulated evidence fixtures.`);
+  } catch (error) {
+    console.error(`Seed failed: ${error.message}`);
+    process.exitCode = 1;
+  } finally {
+    const mongoose = await import('mongoose');
+    await mongoose.default.disconnect();
+  }
 }

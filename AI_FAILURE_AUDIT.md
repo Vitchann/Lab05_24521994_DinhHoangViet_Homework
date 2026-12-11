@@ -122,6 +122,26 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - Files: `homework02/client/src/test-setup.js`; `homework02/client/src/components/EvidenceDashboard.test.jsx`.
 - Status: Verified.
 
+### AUD-012 - Draft-tool frontend tests did not mock the new write API or count the added registration
+
+- Date / scope: 2026-12-11, Homework 02 consent and WebMCP tests.
+- Observed failure: Dashboard tests failed when the new draft definition imported `postJson`, which the existing API mock did not provide. The WebMCP lifecycle test also still expected two registrations after adding the third draft tool.
+- Root cause: The test fixtures were not updated alongside the newly added mutating tool.
+- Correction: Added a `postJson` mock to the dashboard test module and updated the supported-runtime lifecycle assertion to expect three active tool registrations.
+- Verification: `npm.cmd test` passed all 21 client tests; the production build passed. The backend passed 15 tests and startup checks against temporary MongoDB.
+- Files: `homework02/client/src/components/EvidenceDashboard.test.jsx`; `homework02/client/src/tools/useEvidenceWebMCP.test.jsx`.
+- Status: Verified.
+
+### AUD-013 - A cancelled WebMCP draft invocation could leave its consent prompt pending
+
+- Date / scope: 2026-12-11, Homework 02 draft mutation flow.
+- Observed defect: Code review found that the initial consent request did not observe the WebMCP execution `AbortSignal`. A canceled agent call could leave the modal pending and potentially stage a draft if a user approved afterward.
+- Root cause: The consent promise was connected to UI button actions but not to the tool invocation's cancellation lifecycle.
+- Correction: The consent coordinator now listens for abort and resolves rejection; the tool checks cancellation after consent and after session creation and passes the signal through requests.
+- Verification: Frontend tests pass cancellation while the dialog is open, no-write-on-cancel, approval-before-write, missing-consent-UI failure, and session-error failure. `npm.cmd test` passed all 24 current client tests.
+- Files: `homework02/client/src/state/ConsentContext.jsx`; `homework02/client/src/state/ConsentContext.test.jsx`; `homework02/client/src/tools/definitions.js`; `homework02/client/src/tools/definitions.test.js`.
+- Status: Verified.
+
 ## Assignment risks to check during implementation
 
 These are review targets from the PDF, not fabricated incident records.

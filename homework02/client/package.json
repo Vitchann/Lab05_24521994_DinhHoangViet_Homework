@@ -10,7 +10,8 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:dev-server": "node scripts/smoke-dev-server.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

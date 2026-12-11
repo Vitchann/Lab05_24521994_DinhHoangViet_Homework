@@ -3,8 +3,13 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { createApp } from '../src/app.js';
 import { EvidenceReel } from '../src/models/EvidenceReel.js';
+import { CommunityAppealDraft } from '../src/models/CommunityAppealDraft.js';
+
+process.env.DEMO_IDENTITY_SECRET = 'test_only_secret_do_not_use_outside_tests_0123456789';
+process.env.NODE_ENV = 'test';
+const { createApp } = await import('../src/app.js');
+const { seedEvidenceReels } = await import('../scripts/seed.js');
 
 let mongo;
 let app;
@@ -23,6 +28,7 @@ after(async () => {
 
 beforeEach(async () => {
   await EvidenceReel.deleteMany({});
+  await CommunityAppealDraft.deleteMany({});
   const documents = await EvidenceReel.create([
     {
       title: 'Simulated Himass reel',
@@ -88,6 +94,65 @@ test('ban timeline never invents missing official records', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(response.body.items, []);
   assert.equal(response.body.total, 0);
+});
+
+test('appeal draft requires a server-issued session and an explicit same-origin approval', async () => {
+  const origin = 'http://127.0.0.1:5173';
+  const noSession = await request(app).post('/api/v2/appeal-drafts')
+    .set('Origin', origin).set('X-Human-Consent', 'approved')
+    .send({ title: 'A draft', body: 'This body is long enough for the draft contract.' });
+  assert.equal(noSession.status, 401);
+
+  const agent = request.agent(app);
+  const session = await agent.get('/api/v2/demo-session');
+  assert.equal(session.status, 200);
+  assert.match(session.headers['set-cookie'][0], /HttpOnly/i);
+  assert.match(session.headers['set-cookie'][0], /SameSite=Strict/i);
+
+  const noConsent = await agent.post('/api/v2/appeal-drafts').set('Origin', origin)
+    .send({ title: 'A draft', body: 'This body is long enough for the draft contract.' });
+  assert.equal(noConsent.status, 403);
+  assert.equal(await CommunityAppealDraft.countDocuments(), 0);
+
+  const created = await agent.post('/api/v2/appeal-drafts')
+    .set('Origin', origin).set('X-Human-Consent', 'approved')
+    .send({ title: 'A sourced draft', body: 'This draft text is unverified and requires human review.', evidenceReelIds: [fixtureIds[0]] });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.item.claims[0].verificationStatus, 'unverified');
+  assert.equal(created.body.item.createdByHash, undefined);
+
+  const ownDrafts = await agent.get('/api/v2/appeal-drafts');
+  assert.equal(ownDrafts.body.items.length, 1);
+  const otherAgent = request.agent(app);
+  await otherAgent.get('/api/v2/demo-session');
+  const otherDrafts = await otherAgent.get('/api/v2/appeal-drafts');
+  assert.equal(otherDrafts.body.items.length, 0);
+});
+
+test('draft API rejects a cross-origin write and unknown evidence IDs', async () => {
+  const agent = request.agent(app);
+  await agent.get('/api/v2/demo-session');
+  const wrongOrigin = await agent.post('/api/v2/appeal-drafts')
+    .set('Origin', 'https://attacker.example').set('X-Human-Consent', 'approved')
+    .send({ title: 'A valid title', body: 'This body is long enough for the draft contract.' });
+  assert.equal(wrongOrigin.status, 403);
+  const unknownEvidence = await agent.post('/api/v2/appeal-drafts')
+    .set('Origin', 'http://127.0.0.1:5173').set('X-Human-Consent', 'approved')
+    .send({ title: 'A valid title', body: 'This body is long enough for the draft contract.', evidenceReelIds: ['abcdefabcdefabcdefabcdef'] });
+  assert.equal(unknownEvidence.status, 400);
+});
+
+test('seed creates only simulated fixtures and repeat runs do not duplicate or overwrite them', async () => {
+  await EvidenceReel.deleteMany({});
+  const created = await seedEvidenceReels();
+  assert.equal(created, 2);
+  const seeded = await EvidenceReel.findOne({ player: 'Himass' });
+  assert.equal(seeded.verificationStatus, 'simulated');
+  await EvidenceReel.updateOne({ _id: seeded._id }, { $set: { description: 'Locally reviewed annotation.' } });
+  await seedEvidenceReels();
+  assert.equal(await EvidenceReel.countDocuments(), 2);
+  const preserved = await EvidenceReel.findById(seeded._id);
+  assert.equal(preserved.description, 'Locally reviewed annotation.');
 });
 
 test('read APIs return HTTP 429 after 100 requests from one client within a minute', async () => {

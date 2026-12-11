@@ -16,10 +16,11 @@ const communityAppealDraftSchema = new Schema({
   body: { type: String, required: true, trim: true, minlength: 20, maxlength: 5000 },
   claims: { type: [appealClaimSchema], default: [], maxlength: 20 },
   evidenceReelIds: [{ type: Schema.Types.ObjectId, ref: 'EvidenceReel' }],
+  createdByHash: { type: String, required: true, select: false },
   status: { type: String, enum: ['draft', 'archived'], default: 'draft' },
 }, { timestamps: true, strict: 'throw' });
 
-communityAppealDraftSchema.index({ status: 1, updatedAt: -1 });
+communityAppealDraftSchema.index({ createdByHash: 1, status: 1, updatedAt: -1 });
 
 export const CommunityAppealDraft = models.CommunityAppealDraft
   || model('CommunityAppealDraft', communityAppealDraftSchema);

@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '../state/AppStateContext.jsx';
-import { getJson } from '../lib/api.js';
+import { getJson, postJson } from '../lib/api.js';
+import { ConsentProvider } from '../state/ConsentContext.jsx';
 import EvidenceDashboard from './EvidenceDashboard.jsx';
 
-vi.mock('../lib/api.js', () => ({ getJson: vi.fn() }));
+vi.mock('../lib/api.js', () => ({ getJson: vi.fn(), postJson: vi.fn() }));
 
 const records = Array.from({ length: 15 }, (_, index) => ({
   _id: `record-${index + 1}`,
@@ -18,12 +19,14 @@ const records = Array.from({ length: 15 }, (_, index) => ({
 }));
 
 function renderDashboard() {
-  return render(<AppProvider><EvidenceDashboard /></AppProvider>);
+  return render(<AppProvider><ConsentProvider><EvidenceDashboard /></ConsentProvider></AppProvider>);
 }
 
 describe('EvidenceDashboard', () => {
   beforeEach(() => {
     getJson.mockReset();
+    postJson.mockReset();
+    postJson.mockResolvedValue({ item: { _id: 'draft-test' } });
     getJson.mockImplementation((path) => Promise.resolve(
       path.includes('ban-timeline') ? { items: [], total: 0 } : { items: records, total: records.length },
     ));
