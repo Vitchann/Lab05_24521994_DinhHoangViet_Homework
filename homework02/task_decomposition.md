@@ -26,3 +26,11 @@ All implementation tasks are pending. Documentation scaffolding does not complet
 ## Verification evidence
 
 No implementation checks have run. For each completed task, append its ID, date, changed files/commit if available, exact command or manual procedure, observed result, and evidence location. Record failures as failures; do not substitute planned checks for observed results.
+
+### Foundation progress evidence (HW02-01 remains in progress)
+
+- Date: 2026-12-11.
+- Created independent `client/` and `server/` package manifests and lockfiles, a minimal Vite/React entrypoint, an Express app with health route and centralized errors, MongoDB environment-based connection setup, and client/server `.env.example` files.
+- `server/`: `npm.cmd run check` passed; `npm.cmd ls --depth=0` reported Express 5.3.0 and Mongoose 8.24.13.
+- `client/`: `npm.cmd run build` passed with Vite 7.3.8 and React 19.3.1; `npm.cmd ls --depth=0` reported no invalid/missing top-level dependencies.
+- Runtime start and MongoDB connectivity are not verified because no Homework 02 database configuration is available. Therefore HW02-01 remains unchecked.

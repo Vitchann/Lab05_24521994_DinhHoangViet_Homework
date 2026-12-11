@@ -4,26 +4,28 @@ Build a human-facing evidence interface and a browser agent interface with three
 
 ## Current status
 
-Documentation and a placeholder environment template only. There is no client/server implementation, package manifest, lockfile, executable script, tested demo, or deployment in this folder yet. Installation and runtime behavior have not been verified.
+The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. Their dependencies install from separate lockfiles, the client production build succeeds, and server entrypoint syntax checks pass. Evidence models, APIs, agent tools, and the finished interface are not implemented yet. Runtime database behavior is not verified because no Homework 02 MongoDB connection is configured.
 
 ## Project documents
 
 - [Project rules](project_rule.md): architecture, constraints, and homework-specific contracts.
 - [Task decomposition](task_decomposition.md): implementation order, dependencies, and acceptance criteria.
-- [Environment template](.env.example): planned public/server variables; contains no real credentials.
+- [Environment template](.env.example): placeholder configuration reference; contains no real credentials.
 - [Prompt log](../Prompt_log.md) and [AI failure audit](../AI_FAILURE_AUDIT.md): shared governance records with homework-specific entries.
 
 ## Assignment source
 
 PDF pages 20 and 30 (printed slide 31); supporting pages 15–16, 26, and 28. Local reference: `C:/Users/LENOVO/Downloads/Lab 5 Web.pdf`. This external source is not copied into the repository. Assignment claims are not independently verified facts. Follow the user's requested folder and document names instead of copying the slide's single-project repository tree.
 
-## Planned independent setup
+## Independent setup (foundation)
 
-1. Implement this homework's own `client/` (React 19 + Vite) and `server/` (Express 5 + Mongoose 8), with package manifests and lockfiles under this folder.
-2. Select a supported Node.js release compatible with the chosen packages and record the exact version.
-3. Use this folder's `.env.example` to populate local `server/.env` and `client/.env` separately. Keep only public VITE-prefixed values in the client; never copy server secrets into the browser environment.
-4. Configure this homework's own database and any external services, then install from its own lockfiles.
-5. Once scripts exist and have been run, replace this planned procedure with exact install, start, build, and test commands and expected ports. Do not run nonexistent npm scripts as if setup were complete.
+1. Use Node.js 22.12 or later.
+2. Install the client and server independently with `npm ci` from `client/` and `server/`.
+3. Copy `server/.env.example` to `server/.env` and configure `MONGODB_URI`. Copy `client/.env.example` to `client/.env`; `VITE_API_BASE_URL` may remain empty to use the Vite `/api` proxy to `http://127.0.0.1:3002`.
+4. Start the API with `npm start` from `server/`, then start the client with `npm run dev` from `client/`.
+5. Build the client with `npm run build` from `client/`; run backend checks with `npm run check` from `server/`.
+
+Observed so far: both dependency trees installed, the server syntax check passed, and the client production build passed. API startup against MongoDB remains unverified until a database URI is configured.
 
 A browser with the verified WebMCP API is needed for the agent demo; ordinary browsers must retain the human workflow. No verified ban logs or telemetry have been supplied. Server authorization for persisted drafts must be selected and documented before writes are enabled.
 
