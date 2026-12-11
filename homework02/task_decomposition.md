@@ -34,3 +34,11 @@ No implementation checks have run. For each completed task, append its ID, date,
 - `server/`: `npm.cmd run check` passed; `npm.cmd ls --depth=0` reported Express 5.3.0 and Mongoose 8.24.13.
 - `client/`: `npm.cmd run build` passed with Vite 7.3.8 and React 19.3.1; `npm.cmd ls --depth=0` reported no invalid/missing top-level dependencies.
 - Runtime start and MongoDB connectivity are not verified because no Homework 02 database configuration is available. Therefore HW02-01 remains unchecked.
+
+### Data model progress evidence (HW02-03 implementation complete; API acceptance pending)
+
+- Date: 2026-12-11.
+- Added validated EvidenceReel/telemetry, BanTimelineRecord and CommunityAppealDraft schemas with timestamps, provenance/units, verification labels and query indexes. Added an insert-only seed for two clearly SIMULATED fixtures and no invented ban records.
+- `npm.cmd test` from `homework02/server/`: 4 model validation/index tests passed. `npm.cmd run check` passed.
+- Database persistence and repeat-seed behavior have not been verified because MongoDB is not configured. The task remains unchecked until its database-backed acceptance checks run.
+- During test development, two incorrect test assumptions were corrected and verified; see AUD-010 in the root AI failure audit.

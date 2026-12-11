@@ -102,6 +102,16 @@ At the initial documentation scaffold no application code existed. P01 subsequen
 - File: homework01/client/e2e/frontend.spec.js.
 - Status: Verified for synthetic browser-test media; this does not establish real footage or a measured 60fps recording.
 
+### AUD-010 - Homework 02 model test assumptions did not match Mongoose behavior
+
+- Date / scope: 2026-12-11, Homework 02 evidence database models.
+- Observed failure: Two initial assertions failed: a newly constructed Mongoose document did not yet have `createdAt`, and a ban record without a supplied verification state had no validation error.
+- Root cause: The tests expected timestamps to exist before persistence and overlooked the schema's intentional `unverified` default.
+- Correction: Assert the schema has timestamps enabled; assert the default is `unverified` and separately reject an unsupported verification label.
+- Verification: `npm.cmd test` passed all four model tests; `npm.cmd run check` passed.
+- Files: `homework02/server/test/models.test.js`.
+- Status: Verified.
+
 ## Assignment risks to check during implementation
 
 These are review targets from the PDF, not fabricated incident records.

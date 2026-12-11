@@ -4,7 +4,7 @@ Build a human-facing evidence interface and a browser agent interface with three
 
 ## Current status
 
-The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. Their dependencies install from separate lockfiles, the client production build succeeds, and server entrypoint syntax checks pass. Evidence models, APIs, agent tools, and the finished interface are not implemented yet. Runtime database behavior is not verified because no Homework 02 MongoDB connection is configured.
+The independent React 19/Vite client and Express 5/Mongoose 8 server foundations are in place. Mongoose models for evidence reels/telemetry, sourced ban timeline entries, and consent-oriented appeal drafts now enforce validation and provenance fields. The server dependency install, model unit tests, and client production build pass. REST APIs, agent tools, and the finished interface are not implemented yet. Runtime database behavior is not verified because no Homework 02 MongoDB connection is configured.
 
 ## Project documents
 
